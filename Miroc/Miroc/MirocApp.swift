@@ -11,7 +11,19 @@ import SwiftUI
 struct MirocApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            LanguageScope {
+                ContentView()
+            }
+        }
+        .defaultSize(width: 1080, height: 780)
+        .windowToolbarStyle(.unified)
+
+        Settings {
+            LanguageScope {
+                SettingsView()
+                    .frame(width: 480, height: 240)
+                    .navigationTitle(Text("Settings"))
+            }
         }
     }
 }
