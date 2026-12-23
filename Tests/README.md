@@ -1,0 +1,43 @@
+# Video to GIF verification
+
+From the repository root on macOS with the installed Swift toolchain:
+
+```sh
+swiftc -parse-as-library \
+  Miroc/Miroc/Features/VideoToGIF/VideoGIFService.swift \
+  Miroc/Miroc/Features/VideoToGIF/VideoToGIFModel.swift \
+  Tests/VideoGIFSmokeTests.swift \
+  -o /tmp/Miroc-GIFSmokeTests
+/tmp/Miroc-GIFSmokeTests
+```
+
+The executable generates its own two-second portrait video. It checks source FPS choices (including fractional and low FPS), bounded thumbnails, duplicate-frame removal, centisecond GIF timing against the shared preview timeline, frame boundary seeking, both playback modes, top-left crop coordinates using known pixel colors, scaling, GIF dimensions/frame counts/loop metadata, atomic replacement, invalid crop/range/media, frame limits, cancellation cleanup, rule selection and undo, and all three workflow stages.
+
+The model checks specifically verify that importing stays in step 1, applying step 1 clears all work in steps 2/3, applying step 2 resets crop/scale/results, unapplied changes block export, failed replacements and cancelled extraction preserve previous work, and direct export writes the expected file.
+
+Build the complete SwiftUI application with Xcode:
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+  xcodebuild -project Miroc/Miroc.xcodeproj -scheme Miroc \
+  -configuration Debug -derivedDataPath /tmp/Miroc-ThreeStep-Build \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+Generate a video for manual UI checks:
+
+```sh
+/tmp/Miroc-GIFSmokeTests --fixture /tmp/Miroc-portrait-test.mov
+```
+
+Manual checks:
+
+- Import a video; verify silent playback, playhead capture, range validation, FPS choices and the 300-frame limit.
+- Apply step 1; inspect Cover Flow using scrolling, arrow keys and the timeline. Browsing must not select a frame. Toggle the centered frame with Space or a click; check the bright selection border and selected-frame preview.
+- Apply a rule, undo it, and adjust individual frames. Check both timing modes and the displayed GIF duration.
+- Apply step 2; drag the crop interior, all four edges and corners, with and without aspect lock. Check numeric coordinates, scale, simulated output, exact GIF preview and export.
+- Reapply each earlier step after making downstream edits; all later work must reset. Draft upstream changes must block export until applied.
+- Replace a video through the picker and drag/drop; both require confirmation. Cancelling or opening invalid media must preserve the workspace.
+- Switch the application language between English and Simplified Chinese and check the three step labels and controls.
+
+The fixture writer uses compatibility APIs; recent SDKs may emit deprecation warnings for those test-only calls.

@@ -30,6 +30,8 @@ struct ContentView: View {
                 // Sidebar selection replaces content instead of pushing navigation links.
                 ZStack {
                     switch destination {
+                    case .tool(.videoToGIF):
+                        VideoToGIFView()
                     case .tool(let tool):
                         ToolPlaceholderView(tool: tool)
                     case .settings:
