@@ -31,7 +31,7 @@ struct ContentView: View {
                 ZStack {
                     switch destination {
                     case .tool(.videoToGIF):
-                        VideoToGIFView()
+                        GIFProjectListView()
                     case .tool(let tool):
                         ToolPlaceholderView(tool: tool)
                     case .settings:
@@ -143,5 +143,6 @@ private struct SidebarGroup: View {
 #Preview {
     LanguageScope {
         ContentView()
+            .environmentObject(GIFProjectStore())
     }
 }

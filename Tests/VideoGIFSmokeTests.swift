@@ -117,7 +117,8 @@ struct VideoGIFSmokeTests {
         let invalid = directory.appendingPathComponent("invalid.mov")
         try Data("not a video".utf8).write(to: invalid)
         try await checkModel(video: video, invalid: invalid, directory: directory)
-        print("PASS: source FPS, deduplication, GIF timing parity, crop pixels/orientation, scaling, selection rules/undo, three-step resets, limits, cancellation, export and failed replacement")
+        try await checkProjects(video: video, directory: directory)
+        print("PASS: project persistence, cache rebuilding, missing-source relinking, deletion during encoding, source FPS, deduplication, GIF timing parity, crop pixels/orientation, scaling, selection rules/undo, three-step resets, limits, cancellation, export and failed replacement")
     }
 
     static func checkEncoded(_ result: GIFResult, timeline: GIFTimeline, count: Int, width: Int, height: Int) throws {
@@ -227,6 +228,112 @@ struct VideoGIFSmokeTests {
         try await waitForIdle(model)
         try require(model.frames.isEmpty && model.appliedFrames.isEmpty && model.result == nil && model.savedURL == nil,
                     "Successful replacement did not reset the workflow")
+    }
+
+    @MainActor
+    static func checkProjects(video: URL, directory: URL) async throws {
+        let paths = GIFProjectPaths(projects: directory.appendingPathComponent("Projects"),
+                                    caches: directory.appendingPathComponent("Caches"))
+        var store = GIFProjectStore(paths: paths)
+        let project = try store.create(name: "Round trip")
+        let other = try store.create(name: "Independent")
+        guard let model = store.model(for: project.id) else { throw Failure(description: "Project session missing") }
+        try await waitForIdle(model)
+        model.load(video)
+        try await waitForIdle(model)
+        try require(model.source != nil, "Project source not loaded: \(model.errorDetail ?? model.errorKey ?? "unknown")")
+        model.end = 2
+        model.extract()
+        try await waitForIdle(model)
+        model.selectEvery(2)
+        model.playbackMode = .preserveDuration
+        model.applySelection()
+        model.crop = GIFCrop(x: 10, y: 20, width: 160, height: 280)
+        model.scale = 50
+        model.locksAspectRatio = true
+        model.focusedIndex = 4
+        model.selectionInterval = 3
+        model.generate()
+        try await waitForIdle(model)
+        guard let preview = model.result else { throw Failure(description: "Project preview missing") }
+        try require(preview.url.deletingLastPathComponent() == paths.cache(project.id), "Preview is not project-scoped")
+        // Keep unapplied edits distinct from the last applied selection/range.
+        model.toggleFrame(model.frames[0].id)
+        model.start = 0.1
+        model.end = 1.8
+        model.fps = 5
+        model.step = 2
+        let expected = model.projectState()
+        store.close(project.id)
+        try require(FileManager.default.fileExists(atPath: preview.url.path), "Closing project removed reusable preview")
+        let persisted = try JSONDecoder().decode(GIFProject.self, from: Data(contentsOf: paths.document(project.id)))
+        try require(persisted.sourceBookmark != nil && persisted.sourceURL == video, "Source reference/bookmark not saved")
+        try require(persisted.state.sampledClip?.fps == 10 && persisted.state.fps == 5, "Draft and sampled range conflated")
+        try require(try FileManager.default.contentsOfDirectory(atPath: paths.directory(project.id).path) == ["project.json"],
+                    "Source video or regenerable caches were copied into Application Support")
+        store = GIFProjectStore(paths: paths)
+        try require(store.projects.count == 2, "Project library did not reload")
+        guard let reopened = store.model(for: project.id) else { throw Failure(description: "Reopened session missing") }
+        try await waitForIdle(reopened)
+        try require(reopened.frames.count == 20 && reopened.selectedIDs == expected.selectedIDs, "Frame identities/selection not restored")
+        try require(Set(reopened.appliedFrames.map(\.id)) == expected.appliedIDs, "Applied selection not restored")
+        try require(reopened.step == 2 && reopened.crop == expected.crop && reopened.scale == 50 && reopened.locksAspectRatio,
+                    "Export settings or workflow stage not restored")
+        try require(reopened.focusedIndex == 4 && reopened.selectionInterval == 3 && reopened.undoSelection == expected.undoSelection, "Focus/undo not restored")
+        try require(reopened.playbackMode == .preserveDuration && reopened.appliedMode == .preserveDuration,
+                    "Playback mode not restored")
+        try require(!reopened.canEncode && reopened.result?.url == preview.url, "Unapplied edits or preview lost")
+        // Debounced edits must reach disk without closing the window.
+        reopened.scale = 45
+        try await Task.sleep(for: .milliseconds(650))
+        let autosaved = try JSONDecoder().decode(GIFProject.self, from: Data(contentsOf: paths.document(project.id)))
+        try require(autosaved.state.scale == 45, "Automatic save failed")
+        try store.rename(project.id, to: "Renamed")
+        store.close(project.id)
+        try FileManager.default.removeItem(at: paths.cache(project.id))
+        store = GIFProjectStore(paths: paths)
+        guard let rebuilt = store.model(for: project.id) else { throw Failure(description: "Rebuild session missing") }
+        try await waitForIdle(rebuilt)
+        try require(rebuilt.frames.count == 20 && rebuilt.result == nil && rebuilt.selectedIDs == expected.selectedIDs,
+                    "Clearing caches lost editing decisions or prevented thumbnail regeneration")
+        try require(store.projects.first(where: { $0.id == project.id })?.name == "Renamed", "Rename was not persisted")
+        store.close(project.id)
+        // Move the source out of reach and remove its bookmark to exercise explicit relocation.
+        var missing = try JSONDecoder().decode(GIFProject.self, from: Data(contentsOf: paths.document(project.id)))
+        missing.sourceURL = directory.appendingPathComponent("missing.mov")
+        missing.sourceBookmark = nil
+        try JSONEncoder().encode(missing).write(to: paths.document(project.id), options: .atomic)
+        try FileManager.default.removeItem(at: paths.cache(project.id))
+        store = GIFProjectStore(paths: paths)
+        guard let disconnected = store.model(for: project.id) else { throw Failure(description: "Missing-source session unavailable") }
+        try await waitForIdle(disconnected)
+        try require(disconnected.needsSource && !disconnected.canExtract && !disconnected.canEncode, "Missing source allowed conversion")
+        store.flush()
+        let retained = try JSONDecoder().decode(GIFProject.self, from: Data(contentsOf: paths.document(project.id)))
+        try require(retained.state.frames.count == 20 && retained.state.appliedIDs == expected.appliedIDs,
+                    "Opening without source erased saved decisions")
+        disconnected.locateSource(video)
+        try await waitForIdle(disconnected)
+        try require(!disconnected.needsSource && disconnected.frames.count == 20 && disconnected.selectedIDs == expected.selectedIDs,
+                    "Relocating source reset project")
+        disconnected.start = 0; disconnected.end = 2; disconnected.fps = 10
+        disconnected.selectAll(true)
+        disconnected.applySelection()
+        let exported = directory.appendingPathComponent("keep-export.gif")
+        disconnected.encode(to: exported)
+        try await waitForIdle(disconnected)
+        try require(FileManager.default.fileExists(atPath: exported.path), "Project export failed")
+        disconnected.scale = 60
+        disconnected.generate()
+        disconnected.cancel()
+        try await store.delete(project.id)
+        try await Task.sleep(for: .milliseconds(500))
+        try require(!FileManager.default.fileExists(atPath: paths.directory(project.id).path)
+                    && !FileManager.default.fileExists(atPath: paths.cache(project.id).path), "Deleted project files were left or recreated")
+        try require(FileManager.default.fileExists(atPath: video.path) && FileManager.default.fileExists(atPath: exported.path),
+                    "Deleting project removed source or exported GIF")
+        try require(FileManager.default.fileExists(atPath: paths.document(other.id).path), "Deleting one project affected another")
+        try await store.delete(other.id)
     }
 
     @MainActor

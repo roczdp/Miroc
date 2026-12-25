@@ -9,13 +9,26 @@ import SwiftUI
 
 @main
 struct MirocApp: App {
+    @StateObject private var projects = GIFProjectStore()
     var body: some Scene {
-        WindowGroup {
+        Window("Miroc", id: "project-library") {
             LanguageScope {
                 ContentView()
+                    .environmentObject(projects)
             }
         }
         .defaultSize(width: 1080, height: 780)
+        .windowToolbarStyle(.unified)
+
+        .commands { GIFProjectCommands(store: projects) }
+
+        WindowGroup("Video to GIF", id: "gif-project", for: UUID.self) { $projectID in
+            LanguageScope {
+                GIFProjectWindow(projectID: projectID)
+                    .environmentObject(projects)
+            }
+        }
+        .defaultSize(width: 1040, height: 820)
         .windowToolbarStyle(.unified)
 
         Settings {

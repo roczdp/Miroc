@@ -19,7 +19,7 @@ nonisolated final class VideoSource: @unchecked Sendable {
     }
 }
 
-nonisolated struct VideoMetadata: Sendable {
+nonisolated struct VideoMetadata: Codable, Sendable {
     let duration: Double
     let width: Int
     let height: Int
@@ -38,7 +38,7 @@ nonisolated struct VideoMetadata: Sendable {
     var fullCrop: GIFCrop { GIFCrop(x: 0, y: 0, width: width, height: height) }
 }
 
-nonisolated struct GIFClip: Equatable, Sendable {
+nonisolated struct GIFClip: Codable, Equatable, Sendable {
     static let maximumFrames = 300
     let start: Double
     let end: Double
@@ -57,7 +57,7 @@ nonisolated struct GIFClip: Equatable, Sendable {
     }
 }
 
-nonisolated enum GIFPlaybackMode: String, CaseIterable, Sendable {
+nonisolated enum GIFPlaybackMode: String, Codable, CaseIterable, Sendable {
     case fixed, preserveDuration
 
     var titleKey: String {
@@ -117,7 +117,7 @@ nonisolated struct GIFFrame: Identifiable, @unchecked Sendable {
     let thumbnail: CGImage
 }
 
-nonisolated struct GIFCrop: Equatable, Sendable {
+nonisolated struct GIFCrop: Codable, Equatable, Sendable {
     var x: Int
     var y: Int
     var width: Int
@@ -139,7 +139,7 @@ nonisolated struct GIFExportSettings: Equatable, Sendable {
     var height: Int { max(1, Int((Double(crop.height) * scale / 100).rounded(.down))) }
 }
 
-nonisolated struct GIFResult: Sendable {
+nonisolated struct GIFResult: Codable, Sendable {
     let url: URL
     let byteCount: Int
     let width: Int
@@ -208,7 +208,7 @@ actor VideoGIFService {
     }
 
     func encode(_ source: VideoSource, clip: GIFClip, frames: [GIFFrame],
-                settings: GIFExportSettings, progress: Progress) async throws -> GIFResult {
+                settings: GIFExportSettings, directory: URL? = nil, progress: Progress) async throws -> GIFResult {
         _ = try clip.sampleTimes()
         guard !frames.isEmpty, frames.count <= GIFClip.maximumFrames else { throw VideoGIFError.noFrames }
         let metadata = try await inspect(source)
@@ -216,7 +216,10 @@ actor VideoGIFService {
               settings.scale > 0, settings.scale <= 100 else { throw VideoGIFError.invalidCrop }
         let timeline = GIFTimeline(clip: clip, frames: frames, mode: settings.mode)
         guard timeline.ticks.allSatisfy({ $0 <= 65535 }) else { throw VideoGIFError.invalidRange }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Miroc-\(UUID()).gif")
+        try Task.checkCancellation()
+        let folder = directory ?? FileManager.default.temporaryDirectory
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("Miroc-\(UUID()).gif")
         var completed = false
         defer { if !completed { try? FileManager.default.removeItem(at: url) } }
         guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.gif.identifier as CFString,
@@ -250,6 +253,41 @@ actor VideoGIFService {
         completed = true
         return GIFResult(url: url, byteCount: bytes, width: settings.width, height: settings.height,
                          frameCount: frames.count, duration: timeline.duration)
+    }
+
+    /// Restore exact saved frame identities, even when the draft clip has changed.
+    func restoreFrames(_ records: [GIFProjectFrame], source: VideoSource?, cache: URL) async throws -> [GIFFrame] {
+        let generator = source.map { imageGenerator($0, longEdge: 400) }
+        defer { generator?.cancelAllCGImageGeneration() }
+        var restored: [GIFFrame] = []
+        for record in records {
+            try Task.checkCancellation()
+            let file = cache.appendingPathComponent("frame-\(record.id).png")
+            let image: CGImage
+            if let data = CGImageSourceCreateWithURL(file as CFURL, nil),
+               let cached = CGImageSourceCreateImageAtIndex(data, 0, nil) {
+                image = cached
+            } else if let generator {
+                image = try await generator.image(at: CMTime(seconds: record.actualTime, preferredTimescale: 60000)).image
+            } else { continue }
+            restored.append(GIFFrame(id: record.id, requestedTime: record.requestedTime,
+                                     actualTime: record.actualTime, thumbnail: image))
+        }
+        return restored
+    }
+
+    func cacheFrames(_ frames: [GIFFrame], in directory: URL) throws {
+        try Task.checkCancellation()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for frame in frames {
+            try Task.checkCancellation()
+            let url = directory.appendingPathComponent("frame-\(frame.id).png")
+            guard let target = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+                throw VideoGIFError.encodingFailed
+            }
+            CGImageDestinationAddImage(target, frame.thumbnail, nil)
+            guard CGImageDestinationFinalize(target) else { throw VideoGIFError.encodingFailed }
+        }
     }
 
     nonisolated static func render(_ image: CGImage, metadata: VideoMetadata,

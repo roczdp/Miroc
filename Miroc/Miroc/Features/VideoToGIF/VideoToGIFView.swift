@@ -4,16 +4,25 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct VideoToGIFView: View {
-    @StateObject private var model = VideoToGIFModel()
+    @ObservedObject var model: VideoToGIFModel
+    @Binding var projectName: String
     @State private var showsImporter = false
     @State private var pendingVideo: VideoSource?
     @State private var isDropTarget = false
-    @State private var interval = 2
     @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: 0) {
             header
+            if model.needsSource {
+                HStack(spacing: 12) {
+                    Label("The source video is unavailable. Locate the original video to continue.", systemImage: "exclamationmark.triangle")
+                        .font(.callout).foregroundStyle(.orange)
+                    Spacer()
+                    Button("Locate video…") { showsImporter = true }
+                }
+                .padding(.horizontal, 24).padding(.bottom, 16)
+            }
             steps
             Divider()
             ScrollView {
@@ -29,6 +38,7 @@ struct VideoToGIFView: View {
                 .frame(maxWidth: .infinity)
             }
             .id(model.step)
+            .disabled(model.needsSource)
             if let phase = model.phase {
                 HStack(spacing: 14) {
                     Text(LocalizedStringKey(phase))
@@ -84,8 +94,8 @@ struct VideoToGIFView: View {
             Text(errorMessage)
         }
         .onChange(of: model.step) { _, _ in model.player?.pause() }
-        .onChange(of: model.selectionRevision) { _, _ in interval = 2 }
         .onDisappear { model.player?.pause() }
+        .disabled(model.isRestoring)
     }
 
     private var errorMessage: String {
@@ -94,7 +104,8 @@ struct VideoToGIFView: View {
     }
 
     private func open(_ url: URL) {
-        if model.source == nil { model.load(url) }
+        if model.needsSource { model.locateSource(url) }
+        else if model.source == nil { model.load(url) }
         else { pendingVideo = VideoSource(url: url) }
     }
 
@@ -102,10 +113,14 @@ struct VideoToGIFView: View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Video to GIF").font(.title2.weight(.semibold))
+                GIFProjectNameField(name: $projectName)
+                    .padding(.vertical, 4)
                 if let source = model.source {
                     Text(verbatim: source.url.lastPathComponent)
                         .font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
+                } else if model.needsSource {
+                    Text("Source video missing").font(.caption).foregroundStyle(.secondary)
                 } else {
                     Text("Choose a moment. Keep the frames that matter.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -113,7 +128,7 @@ struct VideoToGIFView: View {
             }
             Spacer()
             Button { showsImporter = true } label: {
-                Label(model.source == nil ? "Choose video…" : "Change video", systemImage: "folder")
+                Label(model.needsSource ? "Locate video…" : (model.source == nil ? "Choose video…" : "Change video"), systemImage: "folder")
             }
             .disabled(model.isBusy)
         }
@@ -255,12 +270,12 @@ struct VideoToGIFView: View {
         group("Rule-based selection") {
             HStack {
                 Text("Keep 1 in every")
-                TextField("Frame interval", value: $interval, format: .number)
+                TextField("Frame interval", value: $model.selectionInterval, format: .number)
                     .textFieldStyle(.roundedBorder).frame(width: 65)
                 Text("frames")
                 Spacer()
-                Button("Select by rule") { model.selectEvery(interval) }
-                    .disabled(interval < 1 || interval > 300)
+                Button("Select by rule") { model.selectEvery(model.selectionInterval) }
+                    .disabled(model.selectionInterval < 1 || model.selectionInterval > 300)
                 Button("Undo", action: model.undoFrameSelection).disabled(model.undoSelection == nil)
             }
             Text("Starts at frame 1 and replaces the current selection. An interval of 3 keeps frames 1, 4, 7…")
@@ -424,6 +439,38 @@ struct VideoToGIFView: View {
                 .buttonStyle(.borderedProminent).controlSize(.large).disabled(!enabled)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+}
+
+private struct GIFProjectNameField: View {
+    @Binding var name: String
+    @State private var draft: String
+    @FocusState private var isFocused: Bool
+
+    init(name: Binding<String>) {
+        _name = name
+        _draft = State(initialValue: name.wrappedValue)
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("Project name").font(.callout).foregroundStyle(.secondary)
+            TextField("Project name", text: $draft)
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 320)
+                .focused($isFocused)
+                .onChange(of: draft) { _, value in
+                    let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !trimmed.isEmpty && trimmed != name { name = trimmed }
+                }
+                .onChange(of: name) { _, value in
+                    if !isFocused { draft = value }
+                }
+                .onChange(of: isFocused) { _, focused in
+                    if !focused { draft = name }
+                }
+                .onSubmit { draft = name; isFocused = false }
+        }
     }
 }
 

@@ -4,6 +4,8 @@ From the repository root on macOS with the installed Swift toolchain:
 
 ```sh
 swiftc -parse-as-library \
+  Miroc/Miroc/Features/Projects/GIFProject.swift \
+  Miroc/Miroc/Features/Projects/GIFProjectStore.swift \
   Miroc/Miroc/Features/VideoToGIF/VideoGIFService.swift \
   Miroc/Miroc/Features/VideoToGIF/VideoToGIFModel.swift \
   Tests/VideoGIFSmokeTests.swift \
@@ -39,5 +41,17 @@ Manual checks:
 - Reapply each earlier step after making downstream edits; all later work must reset. Draft upstream changes must block export until applied.
 - Replace a video through the picker and drag/drop; both require confirmation. Cancelling or opening invalid media must preserve the workspace.
 - Switch the application language between English and Simplified Chinese and check the three step labels and controls.
+
+Projects are automatically saved under the app's Application Support directory as `Projects/<UUID>/project.json`. This stores a versioned snapshot, security-scoped source bookmark, draft and applied decisions, and preview reference. Source videos remain in their original locations. Reproducible thumbnails and exact GIF previews are in the corresponding Caches directory; missing caches are rebuilt from the source. Deletion waits for cancelled work before removing both project directories and keeps exported GIFs and source videos.
+
+The automated project checks cover two independent projects, JSON round trips, security-scoped references, automatic saving, draft versus applied settings, cached preview reuse, cache deletion and rebuilding, missing-source preservation and relocation, rename, and deletion during encoding.
+
+Additional UI checks:
+
+- The main window shows the project list; other tools remain placeholders. Create a project and verify that the editor opens in a separate window without the sidebar.
+- Open two projects at once. Reopening an already-open project should focus its existing window.
+- Edit, close, and reopen a project; quit and relaunch the app and repeat. Check the workflow stage, draft/applied selections, crop, scale, timing, and preview.
+- Rename and search projects, then delete an open project. Verify its editor closes and its project/cache directories disappear.
+- Remove the referenced source video, reopen, and use Locate video. A matching source should recover the saved work.
 
 The fixture writer uses compatibility APIs; recent SDKs may emit deprecation warnings for those test-only calls.
