@@ -13,7 +13,22 @@ nonisolated struct AudiobookSource: Codable, Identifiable, Sendable {
     var isSilent = false
     var analyzed = false
     var fingerprint: String = ""
+    var bitrate: Int?
+    var trackNumber: Int?
+    var codec: String?
     var isValid: Bool { issue == nil && duration > 0 }
+}
+
+nonisolated enum AudiobookSourceSort: String, Codable, CaseIterable, Sendable {
+    case fileName, trackNumber, duration, size
+    var title: String {
+        switch self {
+        case .fileName: "File name"
+        case .trackNumber: "Track number"
+        case .duration: "Duration"
+        case .size: "Size"
+        }
+    }
 }
 
 nonisolated struct AudiobookChapter: Codable, Identifiable, Sendable, Equatable {
@@ -62,6 +77,7 @@ nonisolated struct AudiobookProject: Codable, Identifiable, Sendable {
     var step = 1
     var sources: [AudiobookSource] = []
     var naturalSort = true
+    var sourceSort: AudiobookSourceSort?
     var chapters: [AudiobookChapter] = []
     var markers: [AudiobookMarker] = []
     var metadata = AudiobookMetadata()

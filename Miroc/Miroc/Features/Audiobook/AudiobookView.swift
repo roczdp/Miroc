@@ -12,7 +12,8 @@ struct AudiobookView: View {
     @State private var coverCandidate: URL?
     @State private var coverPreview: NSImage?
     @State private var showCoverPreview = false
-    @State private var showRemoval = false
+    @State private var sourceSearch = ""
+    @State private var confirmClearSources = false
     @State private var showNaming = false
     @State private var confirmExport = false
     @FocusState private var editingText: Bool
@@ -55,7 +56,10 @@ struct AudiobookView: View {
             Button("Cancel", role: .cancel) { }
             Button("Replace", role: .destructive) { model.export() }
         } message: { Text("The existing output is replaced only after the new file passes validation.") }
-        .sheet(isPresented: $showRemoval) { removalSheet }
+        .alert("Clear all audio files?", isPresented: $confirmClearSources) {
+            Button("Cancel", role: .cancel) { }
+            Button("Clear all", role: .destructive) { model.remove(Set(model.project.sources.map(\.id))) }
+        } message: { Text("Audio files and generated chapters will be removed from this project. Original files are kept. This action can be undone.") }
         .sheet(isPresented: $showNaming) { namingSheet }
         .sheet(isPresented: $showCoverPreview) { coverSheet }
     }
@@ -122,72 +126,165 @@ struct AudiobookView: View {
                 .background(Color.accentColor.opacity(0.025), in: RoundedRectangle(cornerRadius: 14))
                 .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [7])))
             } else {
-                HSplitView {
-                    VStack(spacing: 0) {
-                        HStack {
-                            Toggle("Natural sort", isOn: Binding(get: { model.project.naturalSort }, set: { model.setNaturalSort($0) })).toggleStyle(.switch).controlSize(.small)
-                            Spacer()
-                            Button("Review anomalies…") {
-                                model.removalCandidates = Set(model.project.sources.filter { !$0.isValid || $0.isSilent || $0.duration < 2 }.map(\.id)); showRemoval = true
-                            }
-                            Menu {
-                                Button("Add audio…") { pickAudio(folder: false) }
-                                Button("Add folder…") { pickAudio(folder: true) }
-                            } label: { Label("Add", systemImage: "plus") }
-                        }.padding(12)
-                        Divider()
-                        ScrollView {
-                            LazyVStack(spacing: 0) {
-                                ForEach(Array(model.project.sources.enumerated()), id: \.element.id) { index, source in
-                                    sourceRow(source, index: index)
-                                    Divider()
-                                }
-                            }
-                        }
-                        Text("Drop more files or folders to append").font(.caption).foregroundStyle(.secondary).padding(12)
-                    }.frame(minWidth: 520)
-                    summary.frame(minWidth: 210, idealWidth: 240, maxWidth: 280)
+                VStack(spacing: 0) {
+                    importToolbar
+                    Divider()
+                    HSplitView {
+                        sourceTable.frame(minWidth: 480)
+                        summary.frame(minWidth: 210, idealWidth: 240, maxWidth: 280)
+                    }
                 }
                 .background(.quaternary.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(.separator.opacity(0.5)))
             }
         }
         .padding(24)
         .dropDestination(for: URL.self) { urls, _ in guard !model.busy else { return false }; model.importFiles(urls); return true }
     }
+    private var filteredSources: [(offset: Int, element: AudiobookSource)] {
+        model.project.sources.enumerated().filter { sourceSearch.isEmpty || $0.element.url.lastPathComponent.localizedStandardContains(sourceSearch) }
+    }
+    private var importToolbar: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                Text("Files to merge").font(.headline)
+                Text("\(model.project.sources.count) audio files · \(audiobookTime(model.project.duration))")
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button { pickAudio(folder: false) } label: { Label("Add audio…", systemImage: "plus") }
+                Button { pickAudio(folder: true) } label: { Label("Add folder…", systemImage: "folder.badge.plus") }
+            }
+            HStack(spacing: 12) {
+                Toggle("Natural sort", isOn: Binding(get: { model.project.naturalSort }, set: { model.setNaturalSort($0) }))
+                    .toggleStyle(.switch).fixedSize().help(Text("Sort numbered filenames as 01, 02, …, 10."))
+                Button("Remove duplicates", action: model.removeDuplicates)
+                    .disabled(model.duplicateIDs.isEmpty)
+                    .help(Text("Identical files are skipped automatically during import."))
+                Button("Clear all") { confirmClearSources = true }
+                Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Search files", text: $sourceSearch).textFieldStyle(.plain).focused($editingText)
+                    if !sourceSearch.isEmpty {
+                        Button { sourceSearch = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                            .buttonStyle(.plain).help(Text("Clear search"))
+                    }
+                }
+                .padding(.horizontal, 8).padding(.vertical, 5)
+                .background(.background, in: RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(.separator.opacity(0.5)))
+                .frame(minWidth: 120, idealWidth: 190, maxWidth: 240)
+                Menu {
+                    ForEach(AudiobookSourceSort.allCases, id: \.self) { order in
+                        Button { model.setSourceSort(order) } label: {
+                            if model.project.sourceSort == order || (order == .fileName && model.project.sourceSort == nil && model.project.naturalSort) {
+                                Label(LocalizedStringKey(order.title), systemImage: "checkmark")
+                            } else { Text(LocalizedStringKey(order.title)) }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.up.arrow.down")
+                        Text("Sort by: \(AppLocalization.string(sourceSortTitle, locale: locale))")
+                    }
+                }.fixedSize()
+            }.controlSize(.small)
+        }.padding(12)
+    }
+    private var sourceSortTitle: String {
+        model.project.sourceSort?.title ?? (model.project.naturalSort ? "File name" : "Manual order")
+    }
+    private var sourceTable: some View {
+        VStack(spacing: 0) {
+            GeometryReader { geometry in
+                ScrollView(.horizontal) {
+                    VStack(spacing: 0) {
+                        sourceTableHeader
+                        Divider()
+                        if filteredSources.isEmpty {
+                            ContentUnavailableView.search(text: sourceSearch).frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else {
+                            ScrollView {
+                                LazyVStack(spacing: 0) {
+                                    ForEach(filteredSources, id: \.element.id) { index, source in
+                                        sourceRow(source, index: index)
+                                        Divider()
+                                    }
+                                }
+                            }
+                        }
+                    }.frame(width: max(780, geometry.size.width), height: geometry.size.height)
+                }
+            }
+            Divider()
+            Label("Drop more files or folders to append", systemImage: "square.and.arrow.down")
+                .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(12)
+        }
+    }
+    private var sourceTableHeader: some View {
+        HStack(spacing: 10) {
+            Color.clear.frame(width: 14, height: 1)
+            Text("#").frame(width: 28, alignment: .trailing)
+            Text("Name").frame(maxWidth: .infinity, alignment: .leading)
+            Text("Duration").frame(width: 62, alignment: .trailing)
+            Text("Audio type").frame(width: 150, alignment: .leading)
+            Text("Size").frame(width: 70, alignment: .trailing)
+            Text("Status").frame(width: 108, alignment: .leading)
+            Color.clear.frame(width: 18, height: 1)
+        }
+        .font(.caption.weight(.medium)).foregroundStyle(.secondary)
+        .padding(.horizontal, 12).padding(.vertical, 9).background(.quaternary.opacity(0.25))
+    }
     private func sourceRow(_ source: AudiobookSource, index: Int) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: "line.3.horizontal").foregroundStyle(.tertiary)
+            Image(systemName: "line.3.horizontal").foregroundStyle(.tertiary).frame(width: 14)
+                .help(Text("Drag to reorder"))
                 .onDrag { dragging = source.id; return NSItemProvider(object: source.id.uuidString as NSString) }
-            Text("\(index + 1)").monospacedDigit().font(.caption).foregroundStyle(.secondary).frame(width: 28)
-            VStack(alignment: .leading, spacing: 4) {
+            Text("\(index + 1)").monospacedDigit().font(.caption).foregroundStyle(.secondary).frame(width: 28, alignment: .trailing)
+            HStack(spacing: 8) {
+                Image(systemName: "doc.waveform").foregroundStyle(.secondary)
                 Text(verbatim: source.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
-                Text("\(Int(source.sampleRate)) Hz · \(source.channels) ch · \(source.url.pathExtension.uppercased())").font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 4)
-            Text(audiobookTime(source.duration)).font(.caption.monospacedDigit())
-            if model.missingIDs.contains(source.id) {
-                Button("Locate…") { locate(source.id) }
-            } else if let issue = source.issue {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red).help(issue)
-            } else if source.isSilent { badge("Silent", color: .orange) }
-            else if source.duration < 2 { badge("Very short", color: .orange) }
-            else if !source.analyzed { badge("Pending check", color: .secondary) }
-            else if source.sampleRate != model.project.sources.first(where: \.isValid)?.sampleRate || source.channels != model.project.sources.first(where: \.isValid)?.channels {
-                badge("Format mismatch", color: .orange)
-            }
-            else { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).help(Text("Verified")) }
-            Button { model.remove([source.id]) } label: { Image(systemName: "xmark").font(.caption) }.buttonStyle(.borderless).help(Text("Remove from project"))
+            }.frame(maxWidth: .infinity, alignment: .leading).help(source.url.path)
+            Text(audiobookTime(source.duration)).font(.caption.monospacedDigit()).frame(width: 62, alignment: .trailing)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: sourceType(source)).lineLimit(1)
+                HStack(spacing: 4) {
+                    if let bitrate = source.bitrate { Text("\(max(1, Int((Double(bitrate) / 1000).rounded()))) kbps") }
+                    Text("\(source.channels) ch")
+                }.foregroundStyle(.secondary)
+            }.font(.caption).frame(width: 150, alignment: .leading)
+            Text(ByteCountFormatter.string(fromByteCount: source.size, countStyle: .file))
+                .font(.caption.monospacedDigit()).lineLimit(1).frame(width: 70, alignment: .trailing)
+            sourceStatus(source).frame(width: 108, alignment: .leading)
+            Button { model.remove([source.id]) } label: { Image(systemName: "xmark").font(.caption).frame(width: 18) }
+                .buttonStyle(.borderless).help(Text("Remove from project"))
         }
         .padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
         .onDrop(of: [.text], isTargeted: nil) { providers in
-            guard let dragging, let provider = providers.first, provider.canLoadObject(ofClass: NSString.self) else { return false }
+            guard sourceSearch.isEmpty, let dragging, let provider = providers.first, provider.canLoadObject(ofClass: NSString.self) else { return false }
             provider.loadObject(ofClass: NSString.self) { value, _ in
                 guard let value = value as? String, value == dragging.uuidString else { return }
                 Task { @MainActor in model.move(dragging, before: source.id); self.dragging = nil }
             }
             return true
         }
+    }
+    private func sourceType(_ source: AudiobookSource) -> String {
+        let rate = (source.sampleRate / 1000).formatted(.number.precision(.fractionLength(0...1)))
+        return "\(rate) kHz · \(source.codec ?? source.url.pathExtension.uppercased())"
+    }
+    @ViewBuilder private func sourceStatus(_ source: AudiobookSource) -> some View {
+        if model.missingIDs.contains(source.id) {
+            Button("Locate…") { locate(source.id) }.controlSize(.small)
+        } else if let issue = source.issue {
+            badge("Damaged", color: .red).help(issue)
+        } else if source.isSilent { badge("Silent", color: .orange) }
+        else if source.duration < 2 { badge("Very short", color: .orange) }
+        else if source.sampleRate != model.project.sources.first(where: \.isValid)?.sampleRate || source.channels != model.project.sources.first(where: \.isValid)?.channels {
+            badge("Format mismatch", color: .orange)
+        } else if !source.analyzed { badge("Pending check", color: .secondary) }
+        else { badge("Verified", color: .green) }
     }
     private var summary: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -200,6 +297,15 @@ struct AudiobookView: View {
             stat("Damaged", "\(model.project.sources.filter { !$0.isValid }.count)")
             stat("Silent", "\(model.project.sources.filter(\.isSilent).count)")
             stat("Very short", "\(model.project.sources.filter { $0.duration < 2 }.count)")
+            if model.project.sources.contains(where: { !$0.isValid }) {
+                Button("Remove damaged files") { model.remove(Set(model.project.sources.filter { !$0.isValid }.map(\.id))) }
+            }
+            if model.project.sources.contains(where: \.isSilent) {
+                Button("Remove silent files") { model.remove(Set(model.project.sources.filter(\.isSilent).map(\.id))) }
+            }
+            if model.project.sources.contains(where: { $0.isValid && !$0.isSilent && $0.duration < 2 }) {
+                Button("Remove very short files") { model.remove(Set(model.project.sources.filter { $0.isValid && !$0.isSilent && $0.duration < 2 }.map(\.id))) }
+            }
             Text("Removing a row keeps the original file. Reordering audio resets generated chapters.").font(.caption).foregroundStyle(.secondary)
             Spacer()
         }.padding(18).frame(maxHeight: .infinity, alignment: .top)
@@ -283,77 +389,29 @@ struct AudiobookView: View {
 
     private var metadataStep: some View {
         GeometryReader { geometry in
+            let columnWidth = (geometry.size.width - 68) / 2
             ScrollView {
-                HStack(alignment: .top, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Cover artwork").font(.headline)
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.3))
-                            if let url = model.coverURL, let image = NSImage(contentsOf: url) {
-                                Image(nsImage: image).resizable().scaledToFit().id(model.project.modifiedAt)
-                            } else {
-                                VStack(spacing: 12) {
-                                    Image(systemName: "photo.badge.plus").font(.largeTitle).foregroundStyle(.secondary)
-                                    Text("Drop a JPG or PNG cover").font(.callout)
-                                    Text("Square artwork recommended").font(.caption).foregroundStyle(.secondary)
-                                }
+                HStack(alignment: .top, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Cover & book information").font(.headline)
+                        metadataPanel {
+                            HStack(alignment: .top, spacing: 18) {
+                                coverArtwork.frame(width: min(220, max(145, (columnWidth - 50) * 0.40)))
+                                bookInformation.frame(maxWidth: .infinity)
                             }
-                        }.aspectRatio(1, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.secondary.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [6])))
-                            .dropDestination(for: URL.self) { urls, _ in guard let url = urls.first else { return false }; previewCover(url); return true }
-                        Button("Choose cover…", action: pickCover)
-                        Text("Non-square artwork is center-cropped after preview. A copy is saved with this project.").font(.caption).foregroundStyle(.secondary)
-                        Divider()
-                        stat("Chapters", "\(model.project.chapters.count)")
-                        stat("Duration", audiobookTime(model.project.duration))
-                        stat("Estimated size", ByteCountFormatter.string(fromByteCount: Int64(model.project.duration * Double(model.project.preset.bitrate) / 8), countStyle: .file))
-                    }.frame(width: max(240, (geometry.size.width - 72) * 0.36))
-                    VStack(alignment: .leading, spacing: 20) {
-                        GroupBox("Book information") {
-                            VStack(spacing: 12) {
-                                metadataField("Book title", text: $model.project.metadata.title)
-                                metadataField("Author", text: $model.project.metadata.author)
-                                metadataField("Narrator", text: $model.project.metadata.narrator)
-                                metadataField("Year", text: $model.project.metadata.year)
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("Description").font(.caption).foregroundStyle(.secondary)
-                                    TextEditor(text: $model.project.metadata.summary).font(.body).frame(height: 80).focused($editingText)
-                                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(.separator))
-                                }
-                            }.padding(10)
-                        }
-                        GroupBox("Encoding & output") {
-                            VStack(alignment: .leading, spacing: 14) {
-                                Picker("AAC preset", selection: $model.project.preset) {
-                                    ForEach(AudiobookPreset.allCases, id: \.self) { preset in Text(LocalizedStringKey(preset.title)).tag(preset) }
-                                }
-                                if model.project.preset.channels == 1, model.project.sources.contains(where: { $0.channels > 1 }) {
-                                    Text("Stereo sources will be mixed down to mono.").font(.caption).foregroundStyle(.orange)
-                                }
-                                Text("Unified output: 48 kHz · AAC-LC").font(.caption).foregroundStyle(.secondary)
-                                Toggle("Normalize loudness", isOn: $model.project.normalize)
-                                if model.project.normalize { Text("Integrated loudness: −18 LUFS mono / −16 LUFS stereo; −1 dBFS sample-peak ceiling.").font(.caption).foregroundStyle(.secondary) }
-                                Divider()
-                                Toggle("Update metadata only (no re-encoding)", isOn: $model.project.metadataOnly).disabled(!model.project.canUpdateMetadata)
-                                if !model.project.canUpdateMetadata {
-                                    Text("Available after a successful export when audio, chapters and encoding settings are unchanged.").font(.caption).foregroundStyle(.secondary)
-                                }
-                                metadataField("File name", text: $model.project.outputName)
-                                if model.project.result != nil {
-                                    Button("Show last export") { model.showResult = true }
-                                }
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text("Export folder").font(.caption).foregroundStyle(.secondary)
-                                        Text(model.project.outputDirectory?.path ?? AppLocalization.string("Choose an export folder", locale: locale)).lineLimit(1).truncationMode(.middle).font(.callout)
-                                    }
-                                    Spacer()
-                                    Button("Choose…", action: pickOutput)
-                                }
-                            }.padding(10)
-                        }
-                    }.frame(maxWidth: .infinity)
-                }.padding(24)
+                            Spacer(minLength: 0)
+                        }.frame(maxHeight: .infinity)
+                    }.frame(width: columnWidth)
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("Export & encoding settings").font(.headline)
+                        encodingSettings
+                        outputSettings
+                        packagingSummary
+                    }.frame(width: columnWidth)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: max(0, geometry.size.height - 48), alignment: .top)
+                .padding(24)
             }
         }
         .onChange(of: model.project.metadata) { _, _ in model.changed() }
@@ -361,6 +419,126 @@ struct AudiobookView: View {
         .onChange(of: model.project.normalize) { _, _ in model.changed() }
         .onChange(of: model.project.metadataOnly) { _, _ in model.changed() }
         .onChange(of: model.project.outputName) { _, _ in model.changed() }
+    }
+    private func metadataPanel<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12, content: content)
+            .padding(16).frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(.quaternary.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(.separator.opacity(0.5)))
+    }
+    private var coverArtwork: some View {
+        VStack(alignment: .center, spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.3))
+                if let url = model.coverURL, let image = NSImage(contentsOf: url) {
+                    Image(nsImage: image).resizable().scaledToFill().id(model.project.modifiedAt)
+                } else {
+                    VStack(spacing: 10) {
+                        Image(systemName: "photo.badge.plus").font(.largeTitle).foregroundStyle(.secondary)
+                        Text("Drop a JPG or PNG cover").font(.callout).multilineTextAlignment(.center)
+                        Text("Square artwork recommended").font(.caption).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }.padding(12)
+                }
+            }
+            .aspectRatio(1, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.secondary.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: model.coverURL == nil ? [6] : [])))
+            .dropDestination(for: URL.self) { urls, _ in guard let url = urls.first else { return false }; previewCover(url); return true }
+            Button(action: pickCover) { Text(LocalizedStringKey(model.coverURL == nil ? "Choose cover…" : "Replace cover…")) }
+            Text("Non-square artwork is center-cropped after preview. A copy is saved with this project.")
+                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+    }
+    private var bookInformation: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            metadataField("Book title", text: $model.project.metadata.title)
+            metadataField("Author", text: $model.project.metadata.author)
+            metadataField("Narrator", text: $model.project.metadata.narrator)
+            metadataField("Year", text: $model.project.metadata.year)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Description").font(.caption).foregroundStyle(.secondary)
+                TextEditor(text: $model.project.metadata.summary).font(.body)
+                    .scrollContentBackground(.hidden).padding(4).frame(minHeight: 150)
+                    .focused($editingText)
+                    .background(.background, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(.separator.opacity(0.7)))
+            }
+        }
+    }
+    private var encodingSettings: some View {
+        metadataPanel {
+            Text("Audio encoding presets").font(.headline)
+            Picker("AAC preset", selection: $model.project.preset) {
+                Text("Voice").tag(AudiobookPreset.compact)
+                Text("Standard").tag(AudiobookPreset.standard)
+                Text("Drama").tag(AudiobookPreset.drama)
+            }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: .infinity)
+            settingsRow("Encoding") {
+                Text(LocalizedStringKey(model.project.preset.title)).font(.callout)
+            }
+            settingsRow("Sample rate") { Text("48 kHz · AAC-LC").font(.callout) }
+            if model.project.preset.channels == 1, model.project.sources.contains(where: { $0.channels > 1 }) {
+                Text("Stereo sources will be mixed down to mono.").font(.caption).foregroundStyle(.orange)
+            }
+            Toggle("Normalize loudness", isOn: $model.project.normalize).toggleStyle(.switch).controlSize(.small)
+            if model.project.normalize {
+                Text("Integrated loudness: −18 LUFS mono / −16 LUFS stereo; −1 dBFS sample-peak ceiling.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if model.project.mixedFormats {
+                Text("Mixed sources are automatically resampled to the selected output format.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+    private var outputSettings: some View {
+        metadataPanel {
+            Text("Output file settings").font(.headline)
+            settingsRow("Format") { Text(".m4b · Apple Books").font(.callout) }
+            settingsRow("File name") {
+                TextField("File name", text: $model.project.outputName).textFieldStyle(.roundedBorder).focused($editingText)
+            }
+            settingsRow("Export folder") {
+                HStack(spacing: 8) {
+                    Text(model.project.outputDirectory?.path ?? AppLocalization.string("Choose an export folder", locale: locale))
+                        .font(.callout).lineLimit(1).truncationMode(.middle)
+                        .foregroundStyle(model.project.outputDirectory == nil ? .secondary : .primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 8).padding(.vertical, 5)
+                        .background(.background, in: RoundedRectangle(cornerRadius: 5))
+                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(.separator.opacity(0.5)))
+                        .help(model.project.outputDirectory?.path ?? AppLocalization.string("Choose an export folder", locale: locale))
+                    Button("Choose…", action: pickOutput)
+                }
+            }
+            Divider()
+            Toggle("Update metadata only (no re-encoding)", isOn: $model.project.metadataOnly)
+                .toggleStyle(.checkbox).disabled(!model.project.canUpdateMetadata)
+            if !model.project.canUpdateMetadata {
+                Text("Available after a successful export when audio, chapters and encoding settings are unchanged.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if model.project.result != nil { Button("Show last export") { model.showResult = true } }
+        }
+    }
+    private var packagingSummary: some View {
+        metadataPanel {
+            Text("Final summary").font(.headline)
+            settingsRow("Chapters") { Text("\(model.project.chapters.count)").monospacedDigit() }
+            settingsRow("Total duration") { Text(audiobookTime(model.project.duration)).monospacedDigit() }
+            settingsRow("Estimated size") { Text(estimatedOutputSize).monospacedDigit() }
+        }
+    }
+    private var estimatedOutputSize: String {
+        let size = model.project.metadataOnly ? model.project.result?.size
+            : Int64(model.project.duration * Double(model.project.preset.bitrate) / 8)
+        return ByteCountFormatter.string(fromByteCount: size ?? 0, countStyle: .file)
+    }
+    private func settingsRow<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).font(.callout).foregroundStyle(.secondary).frame(width: 88, alignment: .leading)
+            content().frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
     private func metadataField(_ label: LocalizedStringKey, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -370,9 +548,16 @@ struct AudiobookView: View {
     }
     private var footer: some View {
         HStack {
-            Text("\(model.project.sources.count) audio files · \(audiobookTime(model.project.duration))").font(.caption).foregroundStyle(.secondary)
+            if model.project.step == 3 {
+                Text("\(model.project.chapters.count) chapters · \(audiobookTime(model.project.duration)) · ≈ \(estimatedOutputSize)")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("\(model.project.sources.count) audio files · \(audiobookTime(model.project.duration))").font(.caption).foregroundStyle(.secondary)
+            }
             Spacer()
-            if model.project.step > 1 {
+            if model.project.step == 3 {
+                Button { model.project.step = 2; model.changed() } label: { Label("Back to chapters", systemImage: "chevron.left") }
+            } else if model.project.step > 1 {
                 Button("Back") { model.project.step -= 1; model.changed() }
             }
             if model.project.step == 1 {
@@ -383,7 +568,7 @@ struct AudiobookView: View {
                     model.project.step = 3; model.changed()
                 }.buttonStyle(.borderedProminent).disabled(!model.canContinue)
             } else {
-                Button("Start packaging", action: startExport).buttonStyle(.borderedProminent)
+                Button(action: startExport) { Label("Start packaging to .m4b", systemImage: "checkmark.circle") }.buttonStyle(.borderedProminent)
                     .disabled(!model.canPackage || model.project.metadata.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || model.project.outputDirectory == nil)
             }
         }.padding(16).background(.bar).disabled(model.busy)
@@ -419,25 +604,6 @@ struct AudiobookView: View {
         }.frame(maxWidth: .infinity, maxHeight: .infinity).padding(24)
     }
 
-    private var removalSheet: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Review anomalous audio").font(.title2.weight(.semibold))
-            Text("Select files to remove from this project. Original files are kept.").foregroundStyle(.secondary)
-            List(model.project.sources.filter { !$0.isValid || $0.isSilent || $0.duration < 2 }) { source in
-                Toggle(isOn: Binding(get: { model.removalCandidates.contains(source.id) }, set: { if $0 { model.removalCandidates.insert(source.id) } else { model.removalCandidates.remove(source.id) } })) {
-                    VStack(alignment: .leading) {
-                        Text(verbatim: source.url.lastPathComponent)
-                        Text(source.issue ?? (source.isSilent ? AppLocalization.string("Silent", locale: locale) : AppLocalization.string("Very short", locale: locale))).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            }
-            HStack {
-                Text("This action can be undone.").font(.caption).foregroundStyle(.secondary); Spacer()
-                Button("Cancel") { showRemoval = false }
-                Button("Remove selected") { model.remove(model.removalCandidates); showRemoval = false }.buttonStyle(.borderedProminent)
-            }
-        }.padding(24).frame(width: 620, height: 440)
-    }
     private var namingSheet: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Chapter naming preview").font(.title2.weight(.semibold))

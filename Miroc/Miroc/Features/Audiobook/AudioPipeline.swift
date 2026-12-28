@@ -32,14 +32,40 @@ actor AudioPipeline {
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         var source = AudiobookSource(url: url, bookmark: (try? AudiobookFiles.bookmark(url)) ?? fallbackBookmark,
                                      title: AudiobookFiles.cleanTitle(url.deletingPathExtension().lastPathComponent))
+        source.size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize.map(Int64.init) ?? 0
         do {
             let file = try AVAudioFile(forReading: url)
             source.duration = Double(file.length) / file.processingFormat.sampleRate
             source.sampleRate = file.fileFormat.sampleRate
             source.channels = Int(file.fileFormat.channelCount)
-            source.size = (try url.resourceValues(forKeys: [.fileSizeKey])).fileSize.map(Int64.init) ?? 0
             guard source.duration.isFinite, source.duration > 0 else { throw AudiobookError.message("The audio file is empty.") }
             let asset = AVURLAsset(url: url)
+            let format = file.fileFormat.streamDescription.pointee.mFormatID
+            switch format {
+            case kAudioFormatMPEG4AAC, kAudioFormatMPEG4AAC_HE, kAudioFormatMPEG4AAC_HE_V2: source.codec = "AAC"
+            case kAudioFormatAppleLossless: source.codec = "ALAC"
+            case kAudioFormatMPEGLayer3: source.codec = "MP3"
+            case kAudioFormatLinearPCM: source.codec = "PCM"
+            case kAudioFormatFLAC: source.codec = "FLAC"
+            default: source.codec = url.pathExtension.uppercased()
+            }
+            if let track = try? await asset.loadTracks(withMediaType: .audio).first,
+               let rate = try? await track.load(.estimatedDataRate), rate.isFinite, rate > 0 {
+                source.bitrate = Int(rate.rounded())
+            }
+            if source.bitrate == nil, format == kAudioFormatLinearPCM {
+                let description = file.fileFormat.streamDescription.pointee
+                source.bitrate = Int(source.sampleRate) * Int(description.mBitsPerChannel) * source.channels
+            }
+            let tags = (try? await asset.load(.metadata)) ?? []
+            if let item = tags.first(where: { $0.identifier == .iTunesMetadataTrackNumber || $0.identifier == .id3MetadataTrackNumber }) {
+                if let number = try? await item.load(.numberValue), number.intValue > 0 { source.trackNumber = number.intValue }
+                else if let text = try? await item.load(.stringValue), let number = Int(text.split(separator: "/").first.map(String.init) ?? ""), number > 0 { source.trackNumber = number }
+                else if let data = try? await item.load(.dataValue), data.count >= 4 {
+                    let bytes = Array(data); let number = Int(bytes[2]) << 8 | Int(bytes[3])
+                    if number > 0 { source.trackNumber = number }
+                }
+            }
             let metadata = (try? await asset.load(.commonMetadata)) ?? []
             if let item = metadata.first(where: { $0.commonKey == .commonKeyTitle }), let title = try? await item.load(.stringValue), !title.isEmpty { source.title = title }
             source.fingerprint = try fingerprint(url, size: source.size)

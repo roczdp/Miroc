@@ -17,7 +17,6 @@ final class AudiobookModel: ObservableObject {
     @Published var visibleEnd = 0.0
     @Published var showResult = false
     @Published var missingIDs: Set<UUID> = []
-    @Published var removalCandidates: Set<UUID> = []
     @Published var namingPreview: [String] = []
     let directory: URL
     let cache: URL
@@ -73,11 +72,24 @@ final class AudiobookModel: ObservableObject {
     }
     func rebuildCaches() {
         let needs = project.sources.filter { $0.isValid && !missingIDs.contains($0.id) && !FileManager.default.fileExists(atPath: cache.appendingPathComponent("\($0.id).wave").path) }
-        guard !needs.isEmpty else { refreshWaveform(); return }
+        let needsMetadata = project.sources.filter { $0.isValid && $0.codec == nil && !missingIDs.contains($0.id) }
+        guard !needs.isEmpty || !needsMetadata.isEmpty else { refreshWaveform(); return }
         begin("Rebuilding waveform cache…")
         task = Task { [weak self] in
             guard let self else { return }; defer { finish(); refreshWaveform() }
             do {
+                for source in needsMetadata {
+                    let url = AudiobookFiles.resolve(source.url, bookmark: source.bookmark)
+                    let inspected = try await pipeline.inspect(url, fallbackBookmark: source.bookmark)
+                    try Task.checkCancellation(); guard !stopped else { return }
+                    if inspected.fingerprint == source.fingerprint,
+                       let current = project.sources.firstIndex(where: { $0.id == source.id }) {
+                        project.sources[current].codec = inspected.codec
+                        project.sources[current].bitrate = inspected.bitrate
+                        project.sources[current].trackNumber = inspected.trackNumber
+                        changed()
+                    }
+                }
                 for (index, source) in needs.enumerated() {
                     let silent = try await pipeline.analyze(source, cache: cache)
                     try Task.checkCancellation(); guard !stopped else { return }
@@ -122,7 +134,7 @@ final class AudiobookModel: ObservableObject {
                 try Task.checkCancellation(); guard !stopped else { return }
                 guard !imported.isEmpty else { return }
                 checkpoint(); project.sources.append(contentsOf: imported)
-                if project.naturalSort { sortSources() }
+                if project.naturalSort || project.sourceSort != nil { sortSources() }
                 project.chapters = []; project.markers = []; project.result = nil; project.step = 1
                 validateSources(); visibleStart = 0; visibleEnd = project.duration; changed()
                 phase = "Checking audio and caching waveforms…"
@@ -145,22 +157,57 @@ final class AudiobookModel: ObservableObject {
         }
     }
     func sortSources() {
-        project.sources.sort { $0.url.lastPathComponent.localizedStandardCompare($1.url.lastPathComponent) == .orderedAscending }
+        let order = project.sourceSort ?? .fileName
+        project.sources = project.sources.enumerated().sorted { lhs, rhs in
+            let a = lhs.element; let b = rhs.element
+            switch order {
+            case .trackNumber:
+                if a.trackNumber != b.trackNumber { return (a.trackNumber ?? Int.max) < (b.trackNumber ?? Int.max) }
+            case .duration:
+                if a.duration != b.duration { return a.duration < b.duration }
+            case .size:
+                if a.size != b.size { return a.size < b.size }
+            case .fileName: break
+            }
+            let comparison = project.naturalSort
+                ? a.url.lastPathComponent.localizedStandardCompare(b.url.lastPathComponent)
+                : a.url.lastPathComponent.localizedCaseInsensitiveCompare(b.url.lastPathComponent)
+            return comparison == .orderedSame ? lhs.offset < rhs.offset : comparison == .orderedAscending
+        }.map(\.element)
     }
     func setNaturalSort(_ enabled: Bool) {
+        guard !busy else { return }
         checkpoint(); project.naturalSort = enabled
-        if enabled { sortSources(); resetChapters() }; changed()
+        if project.sourceSort == nil { project.sourceSort = .fileName }
+        sortSources(); resetChapters(); changed()
+    }
+    func setSourceSort(_ order: AudiobookSourceSort) {
+        guard !busy else { return }
+        checkpoint(); project.sourceSort = order; sortSources(); resetChapters(); changed()
+    }
+    var duplicateIDs: Set<UUID> {
+        var paths: Set<URL> = []; var hashes: Set<String> = []; var duplicates: Set<UUID> = []
+        for source in project.sources {
+            let repeatedPath = !paths.insert(source.url.standardizedFileURL).inserted
+            let repeatedContent = !source.fingerprint.isEmpty && !hashes.insert(source.fingerprint).inserted
+            if repeatedPath || repeatedContent { duplicates.insert(source.id) }
+        }
+        return duplicates
+    }
+    func removeDuplicates() {
+        let ids = duplicateIDs
+        if !ids.isEmpty { remove(ids) }
     }
     func move(_ id: UUID, before target: UUID) {
         guard !busy, id != target, let from = project.sources.firstIndex(where: { $0.id == id }),
               let to = project.sources.firstIndex(where: { $0.id == target }) else { return }
-        checkpoint(); project.naturalSort = false
+        checkpoint(); project.naturalSort = false; project.sourceSort = nil
         let source = project.sources.remove(at: from)
         project.sources.insert(source, at: to)
         resetChapters(); changed()
     }
     func remove(_ ids: Set<UUID>) {
-        guard !busy else { return }; checkpoint()
+        guard !busy, project.sources.contains(where: { ids.contains($0.id) }) else { return }; checkpoint()
         project.sources.removeAll { ids.contains($0.id) }; resetChapters(); validateSources(); changed()
     }
     func resetChapters() { project.chapters = []; project.markers = []; project.step = 1; pause() }

@@ -62,10 +62,12 @@ Repeated metadata updates can therefore modestly grow the file.
 
 - Switch between GIF, audiobook and placeholder pages. New/open audiobook
   projects must have independent windows without the main sidebar.
-- Import a folder, reorder by row handle, review anomalies, remove and undo.
+- Import a folder; check the number/name/duration/type/size/status columns and horizontal scrolling at narrow widths. Search filenames, clear search, sort by filename/track number/duration/size, and drag to return to manual order.
+- Check import deduplication, explicit duplicate removal, clear-all confirmation and undo. Use the summary’s explicit damaged/silent/very-short removal actions; original files must remain untouched.
 - Select a chapter, edit a title, drag boundaries, split/merge and add a bookmark.
   Space must control playback only when a text editor does not have focus.
 - Preview title cleaning and cover cropping before applying them.
+- In Step 3, verify cover and book fields share the left card; encoding, output and final summary form three right-hand cards. Check the segmented presets update encoding and size, folder picking and metadata-only eligibility still work, and the footer remains visible while the page scrolls. Check 960 × 700 and default window sizes in both languages and appearances.
 - Select an export folder, package, inspect the result card, reopen the project
   and use Show last export. Existing output replacement requires confirmation.
 - Open a representative long book in Apple Books, verify Chinese chapter names,

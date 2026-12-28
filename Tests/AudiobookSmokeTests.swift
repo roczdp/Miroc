@@ -40,6 +40,13 @@ struct AudiobookSmokeTests {
         let quiet = try await pipeline.inspect(silence)
         try require(a.isValid && a.channels == 1 && b.channels == 2, "Audio inspection failed")
         try require(a.title == "第一章", "Filename cleaning failed")
+        try require(a.codec == "PCM" && (a.bitrate ?? 0) > 0 && a.size > 0, "Source type / bitrate / size missing")
+        var oldJSON = try JSONSerialization.jsonObject(with: JSONEncoder().encode(AudiobookProject(name: "Legacy"))) as! [String: Any]
+        var oldSource = try JSONSerialization.jsonObject(with: JSONEncoder().encode(a)) as! [String: Any]
+        for key in ["codec", "bitrate", "trackNumber"] { oldSource.removeValue(forKey: key) }
+        oldJSON["sources"] = [oldSource]; oldJSON.removeValue(forKey: "sourceSort")
+        let legacy = try JSONDecoder().decode(AudiobookProject.self, from: JSONSerialization.data(withJSONObject: oldJSON))
+        try require(legacy.sources.count == 1 && legacy.sourceSort == nil, "Existing project compatibility failed")
         let isSilent = try await pipeline.analyze(quiet, cache: cache)
         let isNotSilent = try await pipeline.analyze(a, cache: cache)
         try require(isSilent && !isNotSilent, "Silence analysis failed")
@@ -179,6 +186,18 @@ struct AudiobookSmokeTests {
         model.importFiles([sourceB, sourceA, sourceA])
         try await wait(model)
         try require(model.project.sources.count == 2 && model.project.sources[0].url == sourceA, "Import deduplication / natural sort failed")
+        model.setSourceSort(.duration)
+        try require(model.project.sources.first?.url == sourceB, "Duration sort failed")
+        model.undo()
+        model.project.sources[0].trackNumber = 2; model.project.sources[1].trackNumber = 1
+        model.setSourceSort(.trackNumber)
+        try require(model.project.sources.first?.url == sourceB, "Track number sort failed")
+        let sorted = try JSONDecoder().decode(AudiobookProject.self, from: JSONEncoder().encode(model.project))
+        try require(sorted.sourceSort == .trackNumber, "Sort preference was not persisted")
+        model.undo()
+        model.project.sources.append(AudiobookSource(url: sourceA, title: "Duplicate", fingerprint: model.project.sources[0].fingerprint))
+        model.removeDuplicates()
+        try require(model.project.sources.count == 2, "Explicit duplicate removal failed")
         model.prepareChapters(); try await wait(model)
         try require(model.project.step == 2 && model.project.chapters.count == 2, "Chapter generation failed")
         model.playhead = 0.5; model.split()
@@ -196,10 +215,18 @@ struct AudiobookSmokeTests {
         try FileManager.default.removeItem(at: paths.cache(project.id))
         let restored = await reloaded.model(project.id)!
         try await wait(restored)
+        restored.project.sources[0].codec = nil; restored.project.sources[0].bitrate = nil
+        restored.rebuildCaches(); try await wait(restored)
+        try require(restored.project.sources[0].codec == "PCM" && restored.project.sources[0].bitrate != nil, "Existing source metadata was not refreshed")
         try require(FileManager.default.fileExists(atPath: paths.cache(project.id).appendingPathComponent("\(restored.project.sources[0].id).wave").path), "Missing waveform cache was not rebuilt")
         restored.importFiles([sourceA])
         try await wait(restored)
         try require(restored.project.chapters.count == 3, "Duplicate import cleared edited chapters")
+        let chapters = restored.project.chapters
+        restored.remove(Set(restored.project.sources.map(\.id)))
+        try require(restored.project.sources.isEmpty && restored.project.chapters.isEmpty, "Clear all did not reset chapters")
+        restored.undo()
+        try require(restored.project.sources.count == 2 && restored.project.chapters == chapters, "Clear all undo lost project edits")
         try await reloaded.delete(project.id)
         try require(!FileManager.default.fileExists(atPath: paths.directory(project.id).path) && !FileManager.default.fileExists(atPath: paths.cache(project.id).path), "Project files survived deletion")
         try require(FileManager.default.fileExists(atPath: sourceA.path), "Deleting a project deleted original audio")
