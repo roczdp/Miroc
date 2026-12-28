@@ -32,6 +32,8 @@ struct ContentView: View {
                     switch destination {
                     case .tool(.videoToGIF):
                         GIFProjectListView()
+                    case .tool(.audiobook):
+                        AudiobookProjectListView()
                     case .tool(let tool):
                         ToolPlaceholderView(tool: tool)
                     case .settings:
@@ -144,5 +146,6 @@ private struct SidebarGroup: View {
     LanguageScope {
         ContentView()
             .environmentObject(GIFProjectStore())
+            .environmentObject(AudiobookProjectStore())
     }
 }

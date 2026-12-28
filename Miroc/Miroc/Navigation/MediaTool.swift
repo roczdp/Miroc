@@ -19,7 +19,7 @@ enum MediaTool: String, CaseIterable, Identifiable {
     var titleKey: String {
         switch self {
         case .videoToGIF: "Video to GIF"
-        case .audiobook: "Audiobook Maker"
+        case .audiobook: "Audiobook Packager"
         case .converter: "Format Converter"
         case .subtitlesAndTracks: "Subtitles & Audio Tracks"
         case .trim: "Trim Audio & Video"
