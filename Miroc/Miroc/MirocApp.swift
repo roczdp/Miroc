@@ -11,12 +11,14 @@ import SwiftUI
 struct MirocApp: App {
     @StateObject private var projects = GIFProjectStore()
     @StateObject private var audiobooks = AudiobookProjectStore()
+    @StateObject private var conversions = ConversionProjectStore()
     var body: some Scene {
         Window("Miroc", id: "project-library") {
             LanguageScope {
                 ContentView()
                     .environmentObject(projects)
                     .environmentObject(audiobooks)
+                    .environmentObject(conversions)
             }
         }
         .defaultSize(width: 1080, height: 780)
@@ -24,6 +26,7 @@ struct MirocApp: App {
 
         .commands { GIFProjectCommands(store: projects) }
         .commands { AudiobookCommands(store: audiobooks) }
+        .commands { ConversionProjectCommands(store: conversions) }
 
         WindowGroup("Video to GIF", id: "gif-project", for: UUID.self) { $projectID in
             LanguageScope {
@@ -38,6 +41,33 @@ struct MirocApp: App {
             LanguageScope {
                 AudiobookProjectWindow(projectID: projectID)
                     .environmentObject(audiobooks)
+            }
+        }
+        .defaultSize(width: 1160, height: 820)
+        .windowToolbarStyle(.unified)
+
+        WindowGroup("Video Format Converter", id: "video-conversion-project", for: UUID.self) { $projectID in
+            LanguageScope {
+                ConversionProjectWindow(projectID: projectID, kind: .video)
+                    .environmentObject(conversions)
+            }
+        }
+        .defaultSize(width: 1160, height: 820)
+        .windowToolbarStyle(.unified)
+
+        WindowGroup("Audio Format Converter", id: "audio-conversion-project", for: UUID.self) { $projectID in
+            LanguageScope {
+                ConversionProjectWindow(projectID: projectID, kind: .audio)
+                    .environmentObject(conversions)
+            }
+        }
+        .defaultSize(width: 1160, height: 820)
+        .windowToolbarStyle(.unified)
+
+        WindowGroup("Image Format Converter", id: "image-conversion-project", for: UUID.self) { $projectID in
+            LanguageScope {
+                ConversionProjectWindow(projectID: projectID, kind: .image)
+                    .environmentObject(conversions)
             }
         }
         .defaultSize(width: 1160, height: 820)

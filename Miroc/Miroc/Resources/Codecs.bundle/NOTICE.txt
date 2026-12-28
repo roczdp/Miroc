@@ -1,0 +1,16 @@
+Miroc supplementary codecs (arm64 macOS)
+
+LAME 4.0 — https://lame.sourceforge.io/ — LGPL 2.0 or later
+mpg123 1.33.7 — https://www.mpg123.de/ — LGPL 2.1
+libwebp / libsharpyuv 1.6.0 — https://chromium.googlesource.com/webm/libwebp/ — BSD
+Opus 1.6.1 — https://opus-codec.org/ — BSD
+SVT-AV1 4.2.0 — https://gitlab.com/AOMediaCodec/SVT-AV1 — BSD / AOM patent license
+FLAC 1.5.0 — https://xiph.org/flac/ — BSD (libFLAC)
+libogg 1.3.6 — https://xiph.org/ogg/ — BSD
+
+These libraries are unmodified Homebrew arm64 builds. Only install names and
+code signatures are changed for relocatable application packaging. The original
+library copyright notices and licenses are included in Licenses/.
+MirocCodecs.c is the app's C ABI adapter; source and rebuild instructions are in
+Scripts/Codecs. Dynamic linking keeps the libraries independently replaceable.
+Library source archives / formula metadata are recorded in Scripts/Codecs/README.md.

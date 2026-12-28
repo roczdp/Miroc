@@ -32,6 +32,12 @@ struct ContentView: View {
                     switch destination {
                     case .tool(.videoToGIF):
                         GIFProjectListView()
+                    case .tool(.videoConverter):
+                        ConversionProjectListView(kind: .video)
+                    case .tool(.audioConverter):
+                        ConversionProjectListView(kind: .audio)
+                    case .tool(.imageConverter):
+                        ConversionProjectListView(kind: .image)
                     case .tool(.audiobook):
                         AudiobookProjectListView()
                     case .tool(let tool):
@@ -81,10 +87,11 @@ struct ContentView: View {
                     ForEach(MediaTool.standalone) { tool in
                         SidebarToolRow(tool: tool)
                     }
+                    SidebarGroup(group: .conversion)
                 }
 
                 Section("Workspaces") {
-                    ForEach(ToolGroup.allCases) { group in
+                    ForEach(ToolGroup.workspaces) { group in
                         SidebarGroup(group: group)
                     }
                 }
@@ -147,5 +154,6 @@ private struct SidebarGroup: View {
         ContentView()
             .environmentObject(GIFProjectStore())
             .environmentObject(AudiobookProjectStore())
+            .environmentObject(ConversionProjectStore())
     }
 }

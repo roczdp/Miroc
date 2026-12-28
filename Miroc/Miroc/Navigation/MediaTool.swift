@@ -6,7 +6,7 @@ enum NavigationDestination: Hashable {
 }
 
 enum MediaTool: String, CaseIterable, Identifiable {
-    case videoToGIF, audiobook, converter
+    case videoToGIF, audiobook, videoConverter, audioConverter, imageConverter
     case subtitlesAndTracks, trim
     case textToSpeech, ocr, ringtone
     case audioSource, systemAudio, recordingExport, recordings
@@ -14,13 +14,15 @@ enum MediaTool: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    static let standalone: [Self] = [.videoToGIF, .audiobook, .converter]
+    static let standalone: [Self] = [.videoToGIF, .audiobook]
 
     var titleKey: String {
         switch self {
         case .videoToGIF: "Video to GIF"
         case .audiobook: "Audiobook Packager"
-        case .converter: "Format Converter"
+        case .videoConverter: "Video Format Converter"
+        case .audioConverter: "Audio Format Converter"
+        case .imageConverter: "Image Format Converter"
         case .subtitlesAndTracks: "Subtitles & Audio Tracks"
         case .trim: "Trim Audio & Video"
         case .textToSpeech: "Text to Speech"
@@ -38,7 +40,9 @@ enum MediaTool: String, CaseIterable, Identifiable {
         switch self {
         case .videoToGIF: "Turn video keyframes into lightweight, expressive GIFs."
         case .audiobook: "Bring narration and chapters together in an audiobook."
-        case .converter: "Convert audio and video into the format you need."
+        case .videoConverter: "Convert videos into the format you need."
+        case .audioConverter: "Convert audio into the format you need."
+        case .imageConverter: "Convert images into the format you need."
         case .subtitlesAndTracks: "Manage subtitles and audio tracks in your media."
         case .trim: "Trim audio and video to keep the moments that matter."
         case .textToSpeech: "Give your words a voice with text to speech."
@@ -56,7 +60,9 @@ enum MediaTool: String, CaseIterable, Identifiable {
         switch self {
         case .videoToGIF: "photo.on.rectangle.angled"
         case .audiobook: "book.closed"
-        case .converter: "arrow.triangle.2.circlepath"
+        case .videoConverter: "film"
+        case .audioConverter: "waveform"
+        case .imageConverter: "photo"
         case .subtitlesAndTracks: "captions.bubble"
         case .trim: "scissors"
         case .textToSpeech: "text.bubble"
@@ -76,12 +82,15 @@ enum MediaTool: String, CaseIterable, Identifiable {
 }
 
 enum ToolGroup: String, CaseIterable, Identifiable {
-    case editing, smartTools, recording, transcription
+    case conversion, editing, smartTools, recording, transcription
 
     var id: Self { self }
 
+    static let workspaces: [Self] = [.editing, .smartTools, .recording, .transcription]
+
     var titleKey: String {
         switch self {
+        case .conversion: "Format Converter"
         case .editing: "Edit & Adjust"
         case .smartTools: "Smart Tools"
         case .recording: "Recording"
@@ -91,6 +100,7 @@ enum ToolGroup: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
+        case .conversion: "arrow.triangle.2.circlepath"
         case .editing: "slider.horizontal.3"
         case .smartTools: "sparkles"
         case .recording: "record.circle"
@@ -100,6 +110,7 @@ enum ToolGroup: String, CaseIterable, Identifiable {
 
     var tools: [MediaTool] {
         switch self {
+        case .conversion: [.videoConverter, .audioConverter, .imageConverter]
         case .editing: [.subtitlesAndTracks, .trim]
         case .smartTools: [.textToSpeech, .ocr, .ringtone]
         case .recording: [.audioSource, .systemAudio, .recordingExport, .recordings]
