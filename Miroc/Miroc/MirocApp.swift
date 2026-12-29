@@ -13,6 +13,7 @@ struct MirocApp: App {
     @StateObject private var audiobooks = AudiobookProjectStore()
     @StateObject private var conversions = ConversionProjectStore()
     @StateObject private var videoEdits = VideoEditProjectStore()
+    @StateObject private var audioExtractions = AudioExtractionProjectStore()
     var body: some Scene {
         Window("Miroc", id: "project-library") {
             LanguageScope {
@@ -21,6 +22,7 @@ struct MirocApp: App {
                     .environmentObject(audiobooks)
                     .environmentObject(conversions)
                     .environmentObject(videoEdits)
+                    .environmentObject(audioExtractions)
             }
         }
         .defaultSize(width: 1080, height: 780)
@@ -30,6 +32,7 @@ struct MirocApp: App {
         .commands { AudiobookCommands(store: audiobooks) }
         .commands { ConversionProjectCommands(store: conversions) }
         .commands { VideoEditProjectCommands(store: videoEdits) }
+        .commands { AudioExtractionProjectCommands(store: audioExtractions) }
 
         WindowGroup("Video to GIF", id: "gif-project", for: UUID.self) { $projectID in
             LanguageScope {
@@ -85,10 +88,19 @@ struct MirocApp: App {
         .defaultSize(width: 1320, height: 860)
         .windowToolbarStyle(.unified)
 
+        WindowGroup("Audio Extraction", id: "audio-extraction-project", for: UUID.self) { $projectID in
+            LanguageScope {
+                AudioExtractionProjectWindow(projectID: projectID)
+                    .environmentObject(audioExtractions)
+            }
+        }
+        .defaultSize(width: 1320, height: 820)
+        .windowToolbarStyle(.unified)
+
         Settings {
             LanguageScope {
                 SettingsView()
-                    .frame(width: 480, height: 240)
+                    .frame(width: 540, height: 450)
                     .navigationTitle(Text("Settings"))
             }
         }
