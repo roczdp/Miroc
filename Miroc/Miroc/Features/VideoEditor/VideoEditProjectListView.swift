@@ -149,6 +149,8 @@ struct VideoEditProjectWindow: View {
     let projectID: UUID?
     @EnvironmentObject private var store: VideoEditProjectStore
     @State private var model: VideoEditModel?
+    @State private var renaming = false
+    @State private var name = ""
 
     var body: some View {
         Group {
@@ -156,6 +158,27 @@ struct VideoEditProjectWindow: View {
                 if let model {
                     VideoEditView(model: model)
                         .navigationTitle(project.name)
+                        .toolbar {
+                            ToolbarItem(placement: .navigation) {
+                                Button {
+                                    name = model.project.name
+                                    renaming = true
+                                } label: {
+                                    Label("Rename project", systemImage: "square.and.pencil")
+                                }
+                                .labelStyle(.iconOnly)
+                                .help("Rename project")
+                            }
+                        }
+                        .alert("Rename project", isPresented: $renaming) {
+                            TextField("Project name", text: $name)
+                            Button("Cancel", role: .cancel) {}
+                            Button("Save") {
+                                do { try store.rename(projectID, to: name) }
+                                catch { store.error = error.localizedDescription }
+                            }
+                            .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        }
                 } else {
                     ProgressView().task { model = store.model(for: projectID) }
                 }

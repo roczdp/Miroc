@@ -20,6 +20,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 Manual checks:
 
 - Open **Edit & Adjust → Finished Video Editing**. Create and reopen projects in separate windows; rename and search from the library.
+- In the editor, click the pencil button beside the project title to rename it. The dialog should start with the current project name, reject an empty or whitespace-only name, and leave the name unchanged on Cancel. Saving should update the window title and library immediately and persist after reopening.
 - Compare the editor with the reference layout: compact import/zoom/aspect toolbar, central canvas, transport above the timeline, four scrolling inspector sections, and a fixed bottom-right area with output destination, filename, estimate, and a full-width Export button. There should be no Export button in the toolbar. Colors should follow the other project pages; there are no task tabs.
 - Import or drop a video, seek and step through frames, play/loop, and change canvas/timeline zoom. Drag both yellow trim handles in both directions, including after zooming and horizontally scrolling. Each handle should keep its initial grab point under the pointer without moving the other endpoint. Pause mid-drag for longer than 160 ms: the player should remain stable, with one preview rebuild after release. Verify the finished duration. Click **Duration** to enter precise trim times.
 - Drag the crop interior, edges, and corners; switch between free and locked aspect ratios, then reset to the full frame through the aspect menu.
