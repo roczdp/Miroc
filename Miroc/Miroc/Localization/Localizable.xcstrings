@@ -1,248 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "This project will use the new source. Export settings are kept. If importing fails, the current source is kept." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此项目将使用新源文件，并保留导出设置。若导入失败，将保留当前源文件。"
-          }
-        }
-      }
-    },
-    "Convert images into the format you need." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将图片转换为所需格式。"
-          }
-        }
-      }
-    },
-    "Convert audio into the format you need." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将音频转换为所需格式。"
-          }
-        }
-      }
-    },
-    "Convert videos into the format you need." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将视频转换为所需格式。"
-          }
-        }
-      }
-    },
-    "New image conversion project" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建图片转换项目"
-          }
-        }
-      }
-    },
-    "New audio conversion project" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建音频转换项目"
-          }
-        }
-      }
-    },
-    "New video conversion project" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建视频转换项目"
-          }
-        }
-      }
-    },
-    "Untitled image conversion project" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未命名图片转换项目"
-          }
-        }
-      }
-    },
-    "Untitled audio conversion project" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未命名音频转换项目"
-          }
-        }
-      }
-    },
-    "Untitled video conversion project" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未命名视频转换项目"
-          }
-        }
-      }
-    },
-    "Create a project to convert a photo or RAW image." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建项目，选择照片或 RAW 图像，开始格式转换。"
-          }
-        }
-      }
-    },
-    "Create a project to convert an audio file." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建项目，选择音频，开始格式转换。"
-          }
-        }
-      }
-    },
-    "Create a project to convert a video." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新建项目，选择视频，开始格式转换。"
-          }
-        }
-      }
-    },
-    "No image conversion projects yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有图片格式转换项目"
-          }
-        }
-      }
-    },
-    "No audio conversion projects yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有音频格式转换项目"
-          }
-        }
-      }
-    },
-    "No video conversion projects yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "还没有视频格式转换项目"
-          }
-        }
-      }
-    },
-    "Image conversion projects" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "图片格式转换项目"
-          }
-        }
-      }
-    },
-    "Audio conversion projects" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音频格式转换项目"
-          }
-        }
-      }
-    },
-    "Video conversion projects" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "视频格式转换项目"
-          }
-        }
-      }
-    },
-    "Image Format Converter" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "图片格式转换"
-          }
-        }
-      }
-    },
-    "Audio Format Converter" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音频格式转换"
-          }
-        }
-      }
-    },
-    "Video Format Converter" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "视频格式转换"
-          }
-        }
-      }
-    },
     ".m4b · Apple Books" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -541,6 +299,17 @@
         }
       }
     },
+    "A subtitle cue is too long to embed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单条字幕过长，无法嵌入。"
+          }
+        }
+      }
+    },
     "AAC" : {
       "comment" : "The name of the AAC audio codec.",
       "isCommentAutoGenerated" : true
@@ -630,6 +399,28 @@
         }
       }
     },
+    "Added audio is unavailable. Locate the file or remove it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部音轨不可用，请重新定位文件或移除音轨。"
+          }
+        }
+      }
+    },
+    "Added audio starts at the beginning of the finished video and keeps its original speed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部音轨从成片起点播放，并保持原始速度。"
+          }
+        }
+      }
+    },
     "AFTER · Export preview" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -637,6 +428,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "转换后 · 导出预览"
+          }
+        }
+      }
+    },
+    "Alignment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对齐"
           }
         }
       }
@@ -799,6 +601,17 @@
         }
       }
     },
+    "Approximate size only. Export uses standard quality; this limit is a reference." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅作体积预估。导出使用常规画质，上限仅作对照。"
+          }
+        }
+      }
+    },
     "Arrange your audio, review chapters, then package an .m4b audiobook." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -855,6 +668,17 @@
         }
       }
     },
+    "Audio conversion projects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频格式转换项目"
+          }
+        }
+      }
+    },
     "Audio encoding presets" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -906,6 +730,39 @@
         }
       }
     },
+    "Audio Format Converter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频格式转换"
+          }
+        }
+      }
+    },
+    "Audio gain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频增益"
+          }
+        }
+      }
+    },
+    "Audio level" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音频电平"
+          }
+        }
+      }
+    },
     "Audio Source" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -919,6 +776,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择音源"
+          }
+        }
+      }
+    },
+    "Audio Track" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音轨"
           }
         }
       }
@@ -1249,6 +1117,17 @@
         }
       }
     },
+    "Burn into Video" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "烧录到视频"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1307,6 +1186,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "候选帧时间线"
+          }
+        }
+      }
+    },
+    "Canvas zoom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画布缩放"
           }
         }
       }
@@ -1526,6 +1416,32 @@
         }
       }
     },
+    "Choose a different filename to protect the source file." : {
+      "comment" : "Error message when the user tries to save the edited video to the same location it was originally saved from.",
+      "isCommentAutoGenerated" : true
+    },
+    "Choose a file with a video track." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择包含视频轨道的文件。"
+          }
+        }
+      }
+    },
+    "Choose a file with an audio track." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择包含音频轨道的文件。"
+          }
+        }
+      }
+    },
     "Choose a folder…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1635,6 +1551,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择封面…"
+          }
+        }
+      }
+    },
+    "Choose file and retry…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose file and retry…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择文件并重试…"
           }
         }
       }
@@ -1965,6 +1898,28 @@
         }
       }
     },
+    "Convert audio into the format you need." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将音频转换为所需格式。"
+          }
+        }
+      }
+    },
+    "Convert images into the format you need." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将图片转换为所需格式。"
+          }
+        }
+      }
+    },
     "Convert to chapter" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1989,6 +1944,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将视频、音频与图片转换为所需格式。"
+          }
+        }
+      }
+    },
+    "Convert videos into the format you need." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将视频转换为所需格式。"
           }
         }
       }
@@ -2095,6 +2061,39 @@
         }
       }
     },
+    "Create a project to convert a photo or RAW image." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建项目，选择照片或 RAW 图像，开始格式转换。"
+          }
+        }
+      }
+    },
+    "Create a project to convert a video." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建项目，选择视频，开始格式转换。"
+          }
+        }
+      }
+    },
+    "Create a project to convert an audio file." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建项目，选择音频，开始格式转换。"
+          }
+        }
+      }
+    },
     "Create a project to convert video, audio, and images." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2102,6 +2101,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建项目，开始转换视频、音频或图片。"
+          }
+        }
+      }
+    },
+    "Create a project to trim, crop, and adjust a finished video." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建项目，开始截取、裁剪和调整成片。"
           }
         }
       }
@@ -2140,6 +2150,17 @@
         }
       }
     },
+    "Crop aspect ratio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裁剪比例"
+          }
+        }
+      }
+    },
     "Crop selected frames" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2153,6 +2174,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "裁剪已选帧"
+          }
+        }
+      }
+    },
+    "Cue times follow the source video. Trim and speed changes are applied on export." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕时间对应源视频，导出时自动映射截取和倍速调整。"
           }
         }
       }
@@ -2366,6 +2398,17 @@
         }
       }
     },
+    "Drop a video to trim, crop, and make it yours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖入视频，开始截取、裁剪与调整。"
+          }
+        }
+      }
+    },
     "Drop an audio file here" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2445,6 +2488,17 @@
         }
       }
     },
+    "Edit SRT" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑 SRT"
+          }
+        }
+      }
+    },
     "Editing clip" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2458,6 +2512,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑片段"
+          }
+        }
+      }
+    },
+    "Edits are saved in this project. The original subtitle file is kept." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修改保存在当前项目中，原字幕文件保持不变。"
           }
         }
       }
@@ -2596,6 +2661,34 @@
         }
       }
     },
+    "Enter a filename without slashes or colons." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a filename without slashes or colons."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入有效文件名，不能包含斜杠或冒号。"
+          }
+        }
+      }
+    },
+    "Estimated Output" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计输出体积"
+          }
+        }
+      }
+    },
     "Estimated output: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2654,6 +2747,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已排除"
+          }
+        }
+      }
+    },
+    "Export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出"
           }
         }
       }
@@ -2784,6 +2888,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在导出 GIF…"
+          }
+        }
+      }
+    },
+    "Exporting video…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在导出视频…"
           }
         }
       }
@@ -2958,6 +3073,28 @@
         }
       }
     },
+    "Finished Video Editing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成片剪辑与调整"
+          }
+        }
+      }
+    },
+    "Finished video projects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成片剪辑与调整项目"
+          }
+        }
+      }
+    },
     "Finishing…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3010,6 +3147,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跟随系统"
+          }
+        }
+      }
+    },
+    "Font" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字体"
           }
         }
       }
@@ -3240,6 +3388,17 @@
         }
       }
     },
+    "Free" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自由比例"
+          }
+        }
+      }
+    },
     "General" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3393,6 +3552,17 @@
         }
       }
     },
+    "Go to trim start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳到截取起点"
+          }
+        }
+      }
+    },
     "Hardware Acceleration" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3424,6 +3594,10 @@
           }
         }
       }
+    },
+    "HH:MM:SS,mmm → HH:MM:SS,mmm" : {
+      "comment" : "A description of the SRT format.",
+      "isCommentAutoGenerated" : true
     },
     "High" : {
       "extractionState" : "manual",
@@ -3475,6 +3649,39 @@
         }
       }
     },
+    "Image conversion projects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片格式转换项目"
+          }
+        }
+      }
+    },
+    "Image Format Converter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片格式转换"
+          }
+        }
+      }
+    },
+    "Import" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入"
+          }
+        }
+      }
+    },
     "Import & Sort" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3488,6 +3695,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入与排序"
+          }
+        }
+      }
+    },
+    "Import a video to begin editing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入视频以开始剪辑。"
+          }
+        }
+      }
+    },
+    "Import SRT…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入 SRT…"
           }
         }
       }
@@ -3509,6 +3738,28 @@
         }
       }
     },
+    "Import video…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入视频…"
+          }
+        }
+      }
+    },
+    "Importing another video resets the current edits, added audio, and subtitles. If importing fails, your current work is kept." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入其他视频将重置当前剪辑、外部音轨与字幕。若导入失败，将保留当前工作。"
+          }
+        }
+      }
+    },
     "Importing audio…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3522,6 +3773,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在导入音频…"
+          }
+        }
+      }
+    },
+    "In (seconds)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起点（秒）"
           }
         }
       }
@@ -3550,6 +3812,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "综合响度目标：单声道 −18 LUFS / 立体声 −16 LUFS；采样峰值上限 −1 dBFS。"
+          }
+        }
+      }
+    },
+    "Invalid SRT timecode. Use HH:MM:SS,mmm." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SRT 时间码无效，请使用 HH:MM:SS,mmm 格式。"
           }
         }
       }
@@ -3712,6 +3985,17 @@
         }
       }
     },
+    "Live audio peak level" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时音频峰值电平"
+          }
+        }
+      }
+    },
     "Live simulation. Generate an exact preview to check GIF colors and file size." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3753,6 +4037,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新定位源文件…"
+          }
+        }
+      }
+    },
+    "Locate the original video to restore your edits." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新定位原视频，即可恢复剪辑。"
           }
         }
       }
@@ -3899,6 +4194,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无限循环"
+          }
+        }
+      }
+    },
+    "Loop playback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "循环播放"
           }
         }
       }
@@ -4130,6 +4436,17 @@
       "comment" : "The name of the app.",
       "isCommentAutoGenerated" : true
     },
+    "Mix with original audio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与原音轨混音"
+          }
+        }
+      }
+    },
     "Mixed sample rates or channels. Export will automatically use a unified 48 kHz format." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4175,6 +4492,17 @@
         }
       }
     },
+    "Move crop area" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动裁剪区域"
+          }
+        }
+      }
+    },
     "Moving boundaries changes chapter divisions and keeps all audio continuous." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4188,6 +4516,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "调整边界只改变章节划分，整本音频保持连续。"
+          }
+        }
+      }
+    },
+    "Mute Original Audio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静音原音轨"
           }
         }
       }
@@ -4260,6 +4599,17 @@
         }
       }
     },
+    "New audio conversion project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建音频转换项目"
+          }
+        }
+      }
+    },
     "New audiobook project" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4288,6 +4638,17 @@
         }
       }
     },
+    "New finished video project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建成片剪辑项目"
+          }
+        }
+      }
+    },
     "New GIF project" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4305,6 +4666,17 @@
         }
       }
     },
+    "New image conversion project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建图片转换项目"
+          }
+        }
+      }
+    },
     "New project" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4318,6 +4690,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建项目"
+          }
+        }
+      }
+    },
+    "New video conversion project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建视频转换项目"
           }
         }
       }
@@ -4373,6 +4756,17 @@
         }
       }
     },
+    "No added audio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未添加外部音轨"
+          }
+        }
+      }
+    },
     "No Audio" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4380,6 +4774,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不含音频"
+          }
+        }
+      }
+    },
+    "No audio conversion projects yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有音频格式转换项目"
           }
         }
       }
@@ -4412,6 +4817,17 @@
         }
       }
     },
+    "No finished video projects yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有成片剪辑与调整项目"
+          }
+        }
+      }
+    },
     "No GIF projects yet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4429,6 +4845,17 @@
         }
       }
     },
+    "No image conversion projects yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有图片格式转换项目"
+          }
+        }
+      }
+    },
     "No source selected" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4436,6 +4863,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚未选择源文件"
+          }
+        }
+      }
+    },
+    "No subtitles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未添加字幕"
+          }
+        }
+      }
+    },
+    "No video conversion projects yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有视频格式转换项目"
           }
         }
       }
@@ -4668,6 +5117,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在打开视频…"
+          }
+        }
+      }
+    },
+    "Original" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原始比例"
+          }
+        }
+      }
+    },
+    "Out (seconds)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "终点（秒）"
           }
         }
       }
@@ -4940,6 +5411,17 @@
         }
       }
     },
+    "Preserve Pitch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "变速不变调"
+          }
+        }
+      }
+    },
     "Preserving HDR uses a 10-bit encoding path." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5103,6 +5585,17 @@
         }
       }
     },
+    "Project subtitles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目字幕"
+          }
+        }
+      }
+    },
     "Project unavailable" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5116,6 +5609,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "项目不可用"
+          }
+        }
+      }
+    },
+    "Properties & Adjustments" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "属性与调整"
           }
         }
       }
@@ -5227,6 +5731,17 @@
         }
       }
     },
+    "Reference limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考上限"
+          }
+        }
+      }
+    },
     "Refresh frames" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5257,6 +5772,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除"
+          }
+        }
+      }
+    },
+    "Remove added audio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除外部音轨"
           }
         }
       }
@@ -5325,6 +5851,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除静音文件"
+          }
+        }
+      }
+    },
+    "Remove subtitles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除字幕"
           }
         }
       }
@@ -5442,6 +5979,17 @@
         }
       }
     },
+    "Replace Audio…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换音频…"
+          }
+        }
+      }
+    },
     "Replace cover…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5509,6 +6057,21 @@
         }
       }
     },
+    "Replace the source video?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换源视频？"
+          }
+        }
+      }
+    },
+    "Replace video" : {
+      "comment" : "The text of a button that replaces the video with the one being imported.",
+      "isCommentAutoGenerated" : true
+    },
     "Reset crop" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5522,6 +6085,21 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重置为全画面"
+          }
+        }
+      }
+    },
+    "Reset to full frame" : {
+      "comment" : "A button that resets the aspect ratio to the original size.",
+      "isCommentAutoGenerated" : true
+    },
+    "Resize crop area" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "调整裁剪区域"
           }
         }
       }
@@ -5712,6 +6290,23 @@
         }
       }
     },
+    "Save to" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存到"
+          }
+        }
+      }
+    },
     "Saved automatically" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5742,6 +6337,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在保存 GIF…"
+          }
+        }
+      }
+    },
+    "Saving failed and the previous file could not be restored. Its backup is in the application cache:" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving failed and the previous file could not be restored. Its backup is in the application cache:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存失败，且未能恢复原文件。原文件的备份保存在应用缓存中："
           }
         }
       }
@@ -6081,7 +6693,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大小"
+            "value" : "字号"
           }
         }
       }
@@ -6255,6 +6867,17 @@
         }
       }
     },
+    "Source video unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源视频不可用"
+          }
+        }
+      }
+    },
     "Speech to Text" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6319,6 +6942,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建议使用高分辨率方图"
+          }
+        }
+      }
+    },
+    "SRT Subtitles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SRT 字幕"
           }
         }
       }
@@ -6487,6 +7121,28 @@
         }
       }
     },
+    "Subtitle end times must follow start times." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕结束时间必须晚于开始时间。"
+          }
+        }
+      }
+    },
+    "Subtitles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕"
+          }
+        }
+      }
+    },
     "Subtitles & Audio Tracks" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6500,6 +7156,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "字幕与音轨"
+          }
+        }
+      }
+    },
+    "Subtitles are embedded as a switchable text track." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将字幕软嵌为可开关的文本轨道。"
+          }
+        }
+      }
+    },
+    "Subtitles are permanently rendered into the picture." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将字幕永久烧录到画面中。"
           }
         }
       }
@@ -6571,6 +7249,17 @@
         }
       }
     },
+    "The added audio track is missing. Locate the file or remove it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部音轨缺失，请重新定位文件或移除音轨。"
+          }
+        }
+      }
+    },
     "The centered square will be saved as the cover." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6599,6 +7288,17 @@
         }
       }
     },
+    "The edit settings are outside the supported range." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剪辑参数超出支持范围。"
+          }
+        }
+      }
+    },
     "The existing output is replaced only after the new file passes validation." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6623,6 +7323,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅在转换成功后替换已有输出文件。"
+          }
+        }
+      }
+    },
+    "The exported video did not match the edit settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出的视频与剪辑参数不匹配。"
           }
         }
       }
@@ -6689,6 +7400,23 @@
         }
       }
     },
+    "The selected output file already exists. Exporting will replace it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected output file already exists. Exporting will replace it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选目标文件已存在，导出将替换该文件。"
+          }
+        }
+      }
+    },
     "The source bitrate is too high. Choose High, Medium, or Low instead." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6728,6 +7456,43 @@
         }
       }
     },
+    "The source video track is missing." : {
+      "comment" : "Error message when the source video track is missing.",
+      "isCommentAutoGenerated" : true
+    },
+    "The SRT file contains an empty cue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SRT 文件包含空字幕条目。"
+          }
+        }
+      }
+    },
+    "The SRT file contains an incomplete cue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SRT 文件包含不完整的字幕条目。"
+          }
+        }
+      }
+    },
+    "The SRT file contains an invalid cue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SRT 文件包含无效的字幕条目。"
+          }
+        }
+      }
+    },
     "The video could not be opened. Try another file." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6741,6 +7506,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法打开视频，请尝试其他文件。"
+          }
+        }
+      }
+    },
+    "The video dimensions are invalid." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频尺寸无效。"
+          }
+        }
+      }
+    },
+    "The video is ready in the application cache. Select the file again to grant write access, or choose another location. Retrying will reuse the finished video if the edit settings are unchanged." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The video is ready in the application cache. Select the file again to grant write access, or choose another location. Retrying will reuse the finished video if the edit settings are unchanged."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频已在应用缓存中生成。请重新选择目标文件以获得写入权限，或选择其他位置。剪辑设置未改变时，重试会直接保存已生成的成片。"
           }
         }
       }
@@ -6824,6 +7617,28 @@
         }
       }
     },
+    "This media file has no playable duration." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此媒体文件没有可播放的时长。"
+          }
+        }
+      }
+    },
+    "This project will use the new source. Export settings are kept. If importing fails, the current source is kept." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目将使用新源文件，并保留导出设置。若导入失败，将保留当前源文件。"
+          }
+        }
+      }
+    },
     "This selection exceeds 300 frames. Shorten the clip or lower the frame rate." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6837,6 +7652,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所选片段超过 300 帧，请缩短片段或降低帧率。"
+          }
+        }
+      }
+    },
+    "This video does not match the saved source. Use Import to replace the video." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此视频与已保存的源视频不匹配，请使用导入替换视频。"
+          }
+        }
+      }
+    },
+    "Timeline previews could not be generated. Editing and export are still available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间轴预览生成失败，仍可剪辑和导出。"
+          }
+        }
+      }
+    },
+    "Timeline zoom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间轴缩放"
           }
         }
       }
@@ -6971,6 +7819,50 @@
         }
       }
     },
+    "Trim end" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截取终点"
+          }
+        }
+      }
+    },
+    "Trim Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截取范围"
+          }
+        }
+      }
+    },
+    "Trim start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截取起点"
+          }
+        }
+      }
+    },
+    "Trim, crop, and adjust a finished video in one focused workspace." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在专注的工作区中截取、裁剪和调整成片。"
+          }
+        }
+      }
+    },
     "Turn a favorite sound into a personal ringtone." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7039,6 +7931,50 @@
         }
       }
     },
+    "Unable to create the video exporter." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法创建视频导出任务。"
+          }
+        }
+      }
+    },
+    "Unable to embed the subtitle track." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法嵌入字幕轨道。"
+          }
+        }
+      }
+    },
+    "Unable to prepare the audio gain processor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法准备音频增益处理。"
+          }
+        }
+      }
+    },
+    "Unable to read the audio waveform." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取音频波形。"
+          }
+        }
+      }
+    },
     "Unable to read this cover image." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7069,6 +8005,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法保存项目"
+          }
+        }
+      }
+    },
+    "Unable to save the exported video" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to save the exported video"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存导出视频"
           }
         }
       }
@@ -7141,6 +8094,17 @@
         }
       }
     },
+    "Untitled audio conversion project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未命名音频转换项目"
+          }
+        }
+      }
+    },
     "Untitled audiobook project" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7169,6 +8133,17 @@
         }
       }
     },
+    "Untitled finished video project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未命名成片剪辑项目"
+          }
+        }
+      }
+    },
     "Untitled GIF project" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7182,6 +8157,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未命名 GIF 项目"
+          }
+        }
+      }
+    },
+    "Untitled image conversion project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未命名图片转换项目"
+          }
+        }
+      }
+    },
+    "Untitled video conversion project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未命名视频转换项目"
           }
         }
       }
@@ -7265,6 +8262,17 @@
         }
       }
     },
+    "Video (Trimmed)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频（截取）"
+          }
+        }
+      }
+    },
     "Video Codec" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7272,6 +8280,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "视频编码"
+          }
+        }
+      }
+    },
+    "Video conversion projects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频格式转换项目"
+          }
+        }
+      }
+    },
+    "Video exported successfully." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频已成功导出。"
+          }
+        }
+      }
+    },
+    "Video Format Converter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频格式转换"
           }
         }
       }
@@ -7289,6 +8330,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "视频播放时间线"
+          }
+        }
+      }
+    },
+    "Video Speed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频倍速"
           }
         }
       }
@@ -7379,6 +8431,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "音量"
+          }
+        }
+      }
+    },
+    "Volume & Audio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音量与音频"
           }
         }
       }
@@ -7530,6 +8593,17 @@
         }
       }
     },
+    "Your next cut starts here" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从这里开始剪辑"
+          }
+        }
+      }
+    },
     "Your projects are saved automatically. Open one to continue editing." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7560,6 +8634,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工具正在准备中，将在后续版本开放使用。"
+          }
+        }
+      }
+    },
+    "Zoom" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缩放"
           }
         }
       }

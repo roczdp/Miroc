@@ -7,7 +7,7 @@ enum NavigationDestination: Hashable {
 
 enum MediaTool: String, CaseIterable, Identifiable {
     case videoToGIF, audiobook, videoConverter, audioConverter, imageConverter
-    case subtitlesAndTracks, trim
+    case finishedVideoEdit, subtitlesAndTracks, trim
     case textToSpeech, ocr, ringtone
     case audioSource, systemAudio, recordingExport, recordings
     case offlineTranscription
@@ -23,6 +23,7 @@ enum MediaTool: String, CaseIterable, Identifiable {
         case .videoConverter: "Video Format Converter"
         case .audioConverter: "Audio Format Converter"
         case .imageConverter: "Image Format Converter"
+        case .finishedVideoEdit: "Finished Video Editing"
         case .subtitlesAndTracks: "Subtitles & Audio Tracks"
         case .trim: "Trim Audio & Video"
         case .textToSpeech: "Text to Speech"
@@ -43,6 +44,7 @@ enum MediaTool: String, CaseIterable, Identifiable {
         case .videoConverter: "Convert videos into the format you need."
         case .audioConverter: "Convert audio into the format you need."
         case .imageConverter: "Convert images into the format you need."
+        case .finishedVideoEdit: "Trim, crop, and adjust a finished video in one focused workspace."
         case .subtitlesAndTracks: "Manage subtitles and audio tracks in your media."
         case .trim: "Trim audio and video to keep the moments that matter."
         case .textToSpeech: "Give your words a voice with text to speech."
@@ -63,6 +65,7 @@ enum MediaTool: String, CaseIterable, Identifiable {
         case .videoConverter: "film"
         case .audioConverter: "waveform"
         case .imageConverter: "photo"
+        case .finishedVideoEdit: "film.stack"
         case .subtitlesAndTracks: "captions.bubble"
         case .trim: "scissors"
         case .textToSpeech: "text.bubble"
@@ -111,7 +114,7 @@ enum ToolGroup: String, CaseIterable, Identifiable {
     var tools: [MediaTool] {
         switch self {
         case .conversion: [.videoConverter, .audioConverter, .imageConverter]
-        case .editing: [.subtitlesAndTracks, .trim]
+        case .editing: [.finishedVideoEdit, .subtitlesAndTracks, .trim]
         case .smartTools: [.textToSpeech, .ocr, .ringtone]
         case .recording: [.audioSource, .systemAudio, .recordingExport, .recordings]
         case .transcription: [.offlineTranscription]
