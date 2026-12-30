@@ -120,7 +120,7 @@ enum ToolGroup: String, CaseIterable, Identifiable {
     var tools: [MediaTool] {
         switch self {
         case .conversion: [.videoConverter, .audioConverter, .imageConverter]
-        case .editing: [.finishedVideoEdit, .sizeControlledExport, .audioExtraction, .subtitlesAndTracks, .trim]
+        case .editing: [.finishedVideoEdit, .audioExtraction, .sizeControlledExport]
         case .smartTools: [.textToSpeech, .ocr, .ringtone]
         case .recording: [.audioSource, .systemAudio, .recordingExport, .recordings]
         case .transcription: [.offlineTranscription]
