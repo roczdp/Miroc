@@ -12,6 +12,7 @@ struct MirocApp: App {
     @StateObject private var projects = GIFProjectStore()
     @StateObject private var audiobooks = AudiobookProjectStore()
     @StateObject private var conversions = ConversionProjectStore()
+    @StateObject private var sizeExports = SizeExportProjectStore()
     @StateObject private var videoEdits = VideoEditProjectStore()
     @StateObject private var audioExtractions = AudioExtractionProjectStore()
     var body: some Scene {
@@ -22,6 +23,7 @@ struct MirocApp: App {
                     .environmentObject(audiobooks)
                     .environmentObject(conversions)
                     .environmentObject(videoEdits)
+                    .environmentObject(sizeExports)
                     .environmentObject(audioExtractions)
             }
         }
@@ -31,6 +33,7 @@ struct MirocApp: App {
         .commands { GIFProjectCommands(store: projects) }
         .commands { AudiobookCommands(store: audiobooks) }
         .commands { ConversionProjectCommands(store: conversions) }
+        .commands { SizeExportProjectCommands(store: sizeExports) }
         .commands { VideoEditProjectCommands(store: videoEdits) }
         .commands { AudioExtractionProjectCommands(store: audioExtractions) }
 
@@ -95,6 +98,15 @@ struct MirocApp: App {
             }
         }
         .defaultSize(width: 1320, height: 820)
+        .windowToolbarStyle(.unified)
+
+        WindowGroup("Export & Size Control", id: "size-export-project", for: UUID.self) { $projectID in
+            LanguageScope {
+                SizeExportProjectWindow(projectID: projectID)
+                    .environmentObject(sizeExports)
+            }
+        }
+        .defaultSize(width: 1240, height: 820)
         .windowToolbarStyle(.unified)
 
         Settings {

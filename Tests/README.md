@@ -55,3 +55,12 @@ Additional UI checks:
 - Remove the referenced source video, reopen, and use Locate video. A matching source should recover the saved work.
 
 The fixture writer uses compatibility APIs; recent SDKs may emit deprecation warnings for those test-only calls.
+
+
+## Export & size control
+
+Run `Scripts/test-size-export.sh` for decimal MB / safety margin arithmetic, audio budget exhaustion, ordered and disabled fallbacks, real H.264 two-pass size verification, fast HEVC encoding, stereo AAC export, output dimensions/duration, source path and hard-link protection, cancellation before and during export, temporary-file cleanup, independent projects, autosave/reopen, rename, input validation, and project deletion.
+
+The strict strategy performs a trial encode, measures its actual byte count, then re-encodes with a corrected bitrate. It verifies the effective byte limit before saving and permits up to two correction attempts when the encoder overshoots. Fast mode reports the actual final size and warns when it exceeds the requested limit. Both strategies export an SDR MP4 with AAC audio when the source has audio.
+
+Manual checks: open **Edit & Adjust → Export & Size Control**, create a project, import a video (or a finished file exported by the editor), adjust the target and fallback options, select a folder, and start export. Check the project-name control, import replacement, actual size / Finder action, existing-file replacement, and cancel. Reopen the project and confirm its source, settings, destination and result are restored. Check both English and Simplified Chinese and window resizing down to its minimum size.

@@ -4,7 +4,7 @@ import CoreImage
 
 extension ConversionService {
     func exportVideo(_ url: URL, to output: URL, source: ConversionSource, settings: ConversionSettings,
-                     control: ConversionControl, progress: @escaping Progress) async throws {
+                     control: ConversionControl, targetBitrate: Int? = nil, progress: @escaping Progress) async throws {
         let asset = AVURLAsset(url: url)
         guard let track = try await asset.loadTracks(withMediaType: .video).first else { throw ConversionError.message("The source video track is missing.") }
         let formats = try await track.load(.formatDescriptions)
@@ -16,8 +16,9 @@ extension ConversionService {
         }
         let plan = VideoConversionPlan(source: source, settings: settings)
         let width = plan.width, height = plan.height, fps = plan.fps
+        let bitrate = targetBitrate ?? plan.bitrate
         guard fps.isFinite, fps >= 1, fps <= 240 else { throw ConversionError.message("Invalid video frame rate or bitrate.") }
-        if let bitrate = plan.bitrate, !(1...2_000_000_000).contains(bitrate) {
+        if let bitrate = bitrate, !(1...2_000_000_000).contains(bitrate) {
             throw ConversionError.message("The source bitrate is too high. Choose High, Medium, or Low instead.")
         }
         guard ["h264", "hevc", "prores", "av1"].contains(settings.videoCodec), ["mp4", "mov"].contains(settings.videoContainer), ["aac", "alac", "none"].contains(settings.videoAudio), source.duration.isFinite else { throw ConversionError.message("Invalid video conversion settings.") }
@@ -38,14 +39,14 @@ extension ConversionService {
         var adaptor: AVAssetWriterInputPixelBufferAdaptor?
         var av1: ConversionAV1Encoder?
         if settings.videoCodec == "av1" {
-            av1 = try ConversionAV1Encoder(width: width, height: height, fps: fps, kbps: max(1, Int((Double(plan.bitrate!) / 1000).rounded())), depth: deep ? 10 : 8, primary: preserveHDR ? 9 : 1, transfer: preserveHDR ? (sourceTransfer.contains("2084") ? 16 : 18) : 1, matrix: preserveHDR ? 9 : 1)
+            av1 = try ConversionAV1Encoder(width: width, height: height, fps: fps, kbps: max(1, Int((Double(bitrate!) / 1000).rounded())), depth: deep ? 10 : 8, primary: preserveHDR ? 9 : 1, transfer: preserveHDR ? (sourceTransfer.contains("2084") ? 16 : 18) : 1, matrix: preserveHDR ? 9 : 1)
             let description = try av1!.description(primary: primary, transfer: transfer, matrix: matrix)
             videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: nil, sourceFormatHint: description)
         } else {
             let codec: AVVideoCodecType = switch settings.videoCodec { case "h264": .h264; case "prores": settings.videoProfile == "422hq" ? .proRes422HQ : .proRes422; default: .hevc }
             var compression: [String: Any] = [:]
             if settings.videoCodec != "prores" {
-                compression[AVVideoAverageBitRateKey] = plan.bitrate!
+                compression[AVVideoAverageBitRateKey] = bitrate!
                 compression[AVVideoExpectedSourceFrameRateKey] = fps
                 compression[AVVideoMaxKeyFrameIntervalDurationKey] = 2
                 compression[AVVideoProfileLevelKey] = settings.videoCodec == "h264" ? AVVideoProfileLevelH264HighAutoLevel : (deep ? kVTProfileLevel_HEVC_Main10_AutoLevel as String : kVTProfileLevel_HEVC_Main_AutoLevel as String)

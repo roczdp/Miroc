@@ -7,7 +7,7 @@ enum NavigationDestination: Hashable {
 
 enum MediaTool: String, CaseIterable, Identifiable {
     case videoToGIF, audiobook, videoConverter, audioConverter, imageConverter
-    case finishedVideoEdit, audioExtraction, subtitlesAndTracks, trim
+    case sizeControlledExport, finishedVideoEdit, audioExtraction, subtitlesAndTracks, trim
     case textToSpeech, ocr, ringtone
     case audioSource, systemAudio, recordingExport, recordings
     case offlineTranscription
@@ -23,6 +23,7 @@ enum MediaTool: String, CaseIterable, Identifiable {
         case .videoConverter: "Video Format Converter"
         case .audioConverter: "Audio Format Converter"
         case .imageConverter: "Image Format Converter"
+        case .sizeControlledExport: "Export & Size Control"
         case .finishedVideoEdit: "Finished Video Editing"
         case .audioExtraction: "Audio Extraction"
         case .subtitlesAndTracks: "Subtitles & Audio Tracks"
@@ -45,6 +46,7 @@ enum MediaTool: String, CaseIterable, Identifiable {
         case .videoConverter: "Convert videos into the format you need."
         case .audioConverter: "Convert audio into the format you need."
         case .imageConverter: "Convert images into the format you need."
+        case .sizeControlledExport: "Export videos within a target file size."
         case .finishedVideoEdit: "Trim, crop, and adjust a finished video in one focused workspace."
         case .audioExtraction: "Extract, trim, and refine audio tracks from your media."
         case .subtitlesAndTracks: "Manage subtitles and audio tracks in your media."
@@ -67,6 +69,7 @@ enum MediaTool: String, CaseIterable, Identifiable {
         case .videoConverter: "film"
         case .audioConverter: "waveform"
         case .imageConverter: "photo"
+        case .sizeControlledExport: "externaldrive.badge.checkmark"
         case .finishedVideoEdit: "film.stack"
         case .audioExtraction: "waveform"
         case .subtitlesAndTracks: "captions.bubble"
@@ -117,7 +120,7 @@ enum ToolGroup: String, CaseIterable, Identifiable {
     var tools: [MediaTool] {
         switch self {
         case .conversion: [.videoConverter, .audioConverter, .imageConverter]
-        case .editing: [.finishedVideoEdit, .audioExtraction, .subtitlesAndTracks, .trim]
+        case .editing: [.finishedVideoEdit, .sizeControlledExport, .audioExtraction, .subtitlesAndTracks, .trim]
         case .smartTools: [.textToSpeech, .ocr, .ringtone]
         case .recording: [.audioSource, .systemAudio, .recordingExport, .recordings]
         case .transcription: [.offlineTranscription]

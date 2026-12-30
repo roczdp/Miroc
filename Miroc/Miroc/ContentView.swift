@@ -40,6 +40,8 @@ struct ContentView: View {
                         ConversionProjectListView(kind: .image)
                     case .tool(.finishedVideoEdit):
                         VideoEditProjectListView()
+                    case .tool(.sizeControlledExport):
+                        SizeExportProjectListView()
                     case .tool(.audioExtraction):
                         AudioExtractionProjectListView()
                     case .tool(.audiobook):
@@ -160,6 +162,7 @@ private struct SidebarGroup: View {
             .environmentObject(AudiobookProjectStore())
             .environmentObject(ConversionProjectStore())
             .environmentObject(VideoEditProjectStore())
+            .environmentObject(SizeExportProjectStore())
             .environmentObject(AudioExtractionProjectStore())
     }
 }
